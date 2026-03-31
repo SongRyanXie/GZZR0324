@@ -1,0 +1,1226 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<FaultInjectorConfig>
+	<!-- 设备树结构 -->
+	<TreeStructure>
+		<!-- 1号设备：profile="ARINC825"-->
+		<TreeNode text="ARINC825总线故障注入器"
+				  icon=":/images/Icon/blackpoint.png"
+				  icon_state1=":/images/Icon/blackpoint.png"
+				  icon_state2=":/images/Icon/greenpoint.png"
+				  icon_state3=":/images/Icon/redpoint.png"
+				  expanded="true"
+				  profile="ARINC825">
+			<TreeNode text="物理层" expanded="true">
+				<TreeNode text="断路" icon=":/images/Icon/open_circuit.png" faultKey="open_circuit"/>
+				<TreeNode text="短路" icon=":/images/Icon/short_circuit.png" faultKey="short_circuit"/>
+				<TreeNode text="串行阻抗" icon=":/images/Icon/serial_impedance.png" faultKey="serial_impedance"/>
+				<TreeNode text="并行阻抗" icon=":/images/Icon/parallel_impedance.png" faultKey="parallel_impedance"/>
+			</TreeNode>
+			<TreeNode text="电气层" expanded="true">
+				<TreeNode text="幅度调节" icon=":/images/Icon/amplitude.png" faultKey="amplitude_adjust"/>
+				<TreeNode text="共模电压调节" icon=":/images/Icon/common_mode_voltage.png" faultKey="common_mode_voltage"/>
+				<TreeNode text="噪声叠加" icon=":/images/Icon/noise_superposition.png" faultKey="noise_superposition"/>
+				<TreeNode text="斜率调节" icon=":/images/Icon/slope_adjust.png" faultKey="slope_adjust"/>
+				<TreeNode text="信号延迟" icon=":/images/Icon/signal_delay.png" faultKey="signal_delay"/>
+			</TreeNode>
+			<TreeNode text="协议层" expanded="true">
+				<TreeNode text="数据字替换" icon=":/images/Icon/data_word_replace.png" faultKey="data_word_replace"/>
+			</TreeNode>
+		</TreeNode>
+
+		<!-- 2号设备：profile="ARINC429" -->
+		<TreeNode text="ARINC429总线故障注入器"
+				  icon=":/images/Icon/blackpoint.png"
+				  icon_state1=":/images/Icon/blackpoint.png"
+				  icon_state2=":/images/Icon/greenpoint.png"
+				  icon_state3=":/images/Icon/redpoint.png"
+				  expanded="true"
+				  profile="ARINC429">
+			<TreeNode text="物理层" expanded="true">
+				<TreeNode text="断路" icon=":/images/Icon/open_circuit.png" faultKey="open_circuit"/>
+				<TreeNode text="短路" icon=":/images/Icon/short_circuit.png" faultKey="short_circuit"/>
+				<TreeNode text="串行阻抗" icon=":/images/Icon/serial_impedance.png" faultKey="serial_impedance"/>
+				<TreeNode text="并行阻抗" icon=":/images/Icon/parallel_impedance.png" faultKey="parallel_impedance"/>
+			</TreeNode>
+			<TreeNode text="电气层" expanded="true">
+				<TreeNode text="幅度调节" icon=":/images/Icon/amplitude.png" faultKey="amplitude_adjust"/>
+				<TreeNode text="共模电压调节" icon=":/images/Icon/common_mode_voltage.png" faultKey="common_mode_voltage"/>
+				<TreeNode text="噪声叠加" icon=":/images/Icon/noise_superposition.png" faultKey="noise_superposition"/>
+				<TreeNode text="斜率调节" icon=":/images/Icon/slope_adjust.png" faultKey="slope_adjust"/>
+				<TreeNode text="信号延迟" icon=":/images/Icon/signal_delay.png" faultKey="signal_delay"/>
+				<TreeNode text="速率调节" icon=":/images/Icon/rate_regulation.png" faultKey="rate_regulation"/>
+			</TreeNode>
+			<TreeNode text="协议层" expanded="true">
+				<TreeNode text="数据字替换" icon=":/images/Icon/data_word_replace.png" faultKey="data_word_replace"/>
+			</TreeNode>
+		</TreeNode>
+
+		<!-- 3号设备：profile="TTP" -->
+		<TreeNode text="TTP总线故障注入器"
+				  icon=":/images/Icon/blackpoint.png"
+				  icon_state1=":/images/Icon/blackpoint.png"
+				  icon_state2=":/images/Icon/greenpoint.png"
+				  icon_state3=":/images/Icon/redpoint.png"
+				  expanded="true"
+				  profile="TTP">
+			<TreeNode text="物理层" expanded="true">
+				<TreeNode text="断路" icon=":/images/Icon/open_circuit.png" faultKey="open_circuit"/>
+				<TreeNode text="短路" icon=":/images/Icon/short_circuit.png" faultKey="short_circuit"/>
+			</TreeNode>
+			<TreeNode text="电气层" expanded="true">
+				<TreeNode text="幅度调节" icon=":/images/Icon/amplitude.png" faultKey="amplitude_adjust"/>
+				<TreeNode text="共模电压调节" icon=":/images/Icon/common_mode_voltage.png" faultKey="common_mode_voltage"/>
+				<TreeNode text="噪声叠加" icon=":/images/Icon/noise_superposition.png" faultKey="noise_superposition"/>
+				<TreeNode text="斜率调节" icon=":/images/Icon/slope_adjust.png" faultKey="slope_adjust"/>
+				<TreeNode text="信号延迟" icon=":/images/Icon/signal_delay.png" faultKey="signal_delay"/>
+				<TreeNode text="速率调节" icon=":/images/Icon/rate_regulation.png" faultKey="rate_regulation"/>
+			</TreeNode>
+		</TreeNode>
+
+		<!-- 4号设备：profile="ARINC664" -->
+		<TreeNode text="ARINC664总线故障注入器"
+			  icon=":/images/Icon/blackpoint.png"
+			  icon_state1=":/images/Icon/blackpoint.png"
+			  icon_state2=":/images/Icon/greenpoint.png"
+			  icon_state3=":/images/Icon/redpoint.png"
+			  expanded="true"
+			  profile="ARINC664">
+			<TreeNode text="物理层" expanded="true">
+				<TreeNode text="断路" icon=":/images/Icon/open_circuit.png" faultKey="open_circuit"/>
+				<TreeNode text="短路" icon=":/images/Icon/short_circuit.png" faultKey="short_circuit"/>
+			</TreeNode>
+			<TreeNode text="电气层" expanded="true">
+				<TreeNode text="幅度调节" icon=":/images/Icon/amplitude.png" faultKey="amplitude_adjust"/>
+				<TreeNode text="共模电压调节" icon=":/images/Icon/common_mode_voltage.png" faultKey="common_mode_voltage"/>
+				<TreeNode text="噪声叠加" icon=":/images/Icon/noise_superposition.png" faultKey="noise_superposition"/>
+				<TreeNode text="斜率调节" icon=":/images/Icon/slope_adjust.png" faultKey="slope_adjust"/>
+				<TreeNode text="信号延迟" icon=":/images/Icon/signal_delay.png" faultKey="signal_delay"/>
+				<TreeNode text="速率调节" icon=":/images/Icon/rate_regulation.png" faultKey="rate_regulation"/>
+			</TreeNode>
+			<TreeNode text="协议层" expanded="true">
+				<TreeNode text="数据字替换" icon=":/images/Icon/data_word_replace.png" faultKey="data_word_replace"/>
+			</TreeNode>
+		</TreeNode>
+	
+	
+	</TreeStructure>
+
+	<!-- 设备参数配置-->
+	<DeviceProfiles>
+		<!-- 1号设备：profileKey="ARINC825" -->
+		<DeviceProfile name="ARINC825总线故障注入器" profileKey="ARINC825">
+			<FaultConfig>
+				<FaultTypes>
+					<!-- 断路 -->
+					<FaultType name="断路" key="open_circuit">
+						<Controls>
+							<Control type="enum" name="通道选择" key="channel" default="0">
+								<EnumValues>
+									<Enum value="0" text="通道1"/>
+									<Enum value="1" text="通道2"/>
+								</EnumValues>
+							</Control>
+							<Control type="double" name="持续时间(s)" key="duration" default="0.0" min="0.0" max="100000.0"/>
+							<Control type="enum" name="故障注入方式" key="inject_mode" default="0">
+								<EnumValues>
+									<Enum value="0" text="定值注入"/>
+									<Enum value="1" text="持续注入"/>
+								</EnumValues>
+							</Control>
+							<Control type="checkbox" name="故障注入类型" key="inject_type" >
+								<CheckboxValues>
+									<Checkbox value="0" text="正信号" checked="false"/>
+									<Checkbox value="1" text="负信号" checked="false"/>
+									<Checkbox value="2" text="正信号与负信号" checked="false"/>
+									<Checkbox value="3" text="GND" checked="false"/>
+								</CheckboxValues>
+							</Control>
+						</Controls>
+					</FaultType>
+
+					<!-- 短路 -->
+					<FaultType name="短路" key="short_circuit">
+						<Controls>
+							<Control type="enum" name="通道选择" key="channel" default="0">
+								<EnumValues>
+									<Enum value="0" text="通道1"/>
+									<Enum value="1" text="通道2"/>
+								</EnumValues>
+							</Control>
+							<Control type="double" name="持续时间(s)" key="duration" default="0.0" min="0.0" max="100000.0"/>
+							<Control type="enum" name="故障注入方式" key="inject_mode" default="0">
+								<EnumValues>
+									<Enum value="0" text="定值注入"/>
+									<Enum value="1" text="持续注入"/>
+								</EnumValues>
+							</Control>
+							<Control type="checkbox" name="故障注入类型" key="inject_type" >
+								<CheckboxValues>
+									<Checkbox value="0" text="正信号与负信号" checked="false"/>
+									<Checkbox value="1" text="正信号与GND" checked="false"/>
+									<Checkbox value="2" text="负信号与GND" checked="false"/>
+								</CheckboxValues>
+							</Control>
+						</Controls>
+					</FaultType>
+
+					<!-- 串行阻抗 -->
+					<FaultType name="串行阻抗" key="serial_impedance">
+						<Controls>
+							<Control type="enum" name="通道选择" key="channel" default="0">
+								<EnumValues>
+									<Enum value="0" text="通道1"/>
+									<Enum value="1" text="通道2"/>
+								</EnumValues>
+							</Control>
+							<Control type="double" name="持续时间(s)" key="duration" default="0.0" min="0.0" max="100000.0"/>
+							<Control type="enum" name="故障注入方式" key="inject_mode" default="0">
+								<EnumValues>
+									<Enum value="0" text="定值注入"/>
+									<Enum value="1" text="持续注入"/>
+								</EnumValues>
+							</Control>
+							<Control type="double" name="输出阻值(Ω)" key="resistance" default="0.0" min="0.0" max="1000000.0"/>
+							<Control type="checkbox" name="故障注入类型" key="inject_type" >
+								<CheckboxValues>
+									<Checkbox value="0" text="正信号串行阻抗" checked="false"/>
+									<Checkbox value="1" text="负信号串行阻抗" checked="false"/>
+									<Checkbox value="2" text="GND串行阻抗" checked="false"/>
+								</CheckboxValues>
+							</Control>
+						</Controls>
+					</FaultType>
+
+					<!-- 并行阻抗 -->
+					<FaultType name="并行阻抗" key="parallel_impedance">
+						<Controls>
+							<Control type="enum" name="通道选择" key="channel" default="0">
+								<EnumValues>
+									<Enum value="0" text="通道1"/>
+									<Enum value="1" text="通道2"/>
+								</EnumValues>
+							</Control>
+							<Control type="double" name="持续时间(s)" key="duration" default="0.0" min="0.0" max="100000.0"/>
+							<Control type="enum" name="故障注入方式" key="inject_mode" default="0">
+								<EnumValues>
+									<Enum value="0" text="定值注入"/>
+									<Enum value="1" text="持续注入"/>
+								</EnumValues>
+							</Control>
+							<Control type="double" name="输出阻值(Ω)" key="resistance" default="0.0" min="0.0" max="1000000.0"/>
+							<Control type="checkbox" name="故障注入类型" key="inject_type" >
+								<CheckboxValues>
+									<Checkbox value="0" text="正信号对负信号并行阻抗" checked="false"/>
+									<Checkbox value="1" text="正信号对GND并行阻抗" checked="false"/>
+									<Checkbox value="2" text="负信号对GND并行阻抗" checked="false"/>
+								</CheckboxValues>
+							</Control>
+						</Controls>
+					</FaultType>
+					
+					<!-- 幅度调节 -->
+					<FaultType name="幅度调节" key="amplitude_adjust">
+						<Controls>
+							<Control type="enum" name="通道选择" key="channel" default="0">
+								<EnumValues>
+									<Enum value="0" text="通道1"/>
+									<Enum value="1" text="通道2"/>
+								</EnumValues>
+							</Control>
+							<Control type="double" name="持续时间(s)" key="duration" default="0.0" min="0.0" max="100000.0"/>
+							<Control type="enum" name="故障注入方式" key="inject_mode" default="0">
+								<EnumValues>
+									<Enum value="0" text="定值注入"/>
+									<Enum value="1" text="持续注入"/>
+								</EnumValues>
+							</Control>
+							<Control type="double" name="高电平幅度(V)" key="high_amplitude" default="3.3" min="0.0" max="10.0"/>
+							<Control type="double" name="低电平幅度(V)" key="low_amplitude" default="0.0" min="-10.0" max="0.0"/>
+						</Controls>
+					</FaultType>
+
+					<!-- 共模电压调节 -->
+					<FaultType name="共模电压调节" key="common_mode_voltage">
+						<Controls>
+							<Control type="enum" name="通道选择" key="channel" default="0">
+								<EnumValues>
+									<Enum value="0" text="通道1"/>
+									<Enum value="1" text="通道2"/>
+								</EnumValues>
+							</Control>
+							<Control type="double" name="持续时间(s)" key="duration" default="0.0" min="0.0" max="100000.0"/>
+							<Control type="enum" name="故障注入方式" key="inject_mode" default="0">
+								<EnumValues>
+									<Enum value="0" text="定值注入"/>
+									<Enum value="1" text="持续注入"/>
+								</EnumValues>
+							</Control>
+							<Control type="double" name="共模电压值(V)" key="voltage_value" default="0.0" min="-4.0" max="4.0"/>
+						</Controls>
+					</FaultType>
+
+					<!-- 噪声叠加 -->
+					<FaultType name="噪声叠加" key="noise_superposition">
+						<Controls>
+							<Control type="enum" name="通道选择" key="channel" default="0">
+								<EnumValues>
+									<Enum value="0" text="通道1"/>
+									<Enum value="1" text="通道2"/>
+								</EnumValues>
+							</Control>
+							<Control type="double" name="持续时间(s)" key="duration" default="0.0" min="0.0" max="100000.0"/>
+							<Control type="enum" name="故障注入方式" key="inject_mode" default="0">
+								<EnumValues>
+									<Enum value="0" text="定值注入"/>
+									<Enum value="1" text="持续注入"/>
+								</EnumValues>
+							</Control>
+							<Control type="double" name="噪声幅度(V)" key="noise_amplitude" default="0.0" min="0.0" max="8.0"/>
+							<Control type="enum" name="噪声类型" key="noise_type" default="0">
+								<EnumValues>
+									<Enum value="0" text="正弦波"/>
+									<Enum value="1" text="方波"/>
+									<Enum value="2" text="三角波"/>
+									<Enum value="3" text="白噪声"/>
+								</EnumValues>
+							</Control>
+							<Control type="int" name="噪声频率(Hz)" key="noise_Frequency" default="0" min="0" max="1000000"/>
+						</Controls>
+					</FaultType>
+
+					<!-- 斜率调节 -->
+					<FaultType name="斜率调节" key="slope_adjust">
+						<Controls>
+							<Control type="enum" name="通道选择" key="channel" default="0">
+								<EnumValues>
+									<Enum value="0" text="通道1"/>
+									<Enum value="1" text="通道2"/>
+								</EnumValues>
+							</Control>
+							<Control type="double" name="持续时间(s)" key="duration" default="0.0" min="0.0" max="100000.0"/>
+							<Control type="enum" name="故障注入方式" key="inject_mode" default="0">
+								<EnumValues>
+									<Enum value="0" text="定值注入"/>
+									<Enum value="1" text="持续注入"/>
+								</EnumValues>
+							</Control>
+							<Control type="double" name="输出斜率(V/ms)" key="slope" default="0.0" min="0.01" max="50.0"/>
+						</Controls>
+					</FaultType>
+
+					<!-- 信号延迟 -->
+					<FaultType name="信号延迟" key="signal_delay">
+						<Controls>
+							<Control type="enum" name="通道选择" key="channel" default="0">
+								<EnumValues>
+									<Enum value="0" text="通道1"/>
+									<Enum value="1" text="通道2"/>
+								</EnumValues>
+							</Control>
+							<Control type="double" name="持续时间(s)" key="duration" default="0.0" min="0.0" max="100000.0"/>
+							<Control type="enum" name="故障注入方式" key="inject_mode" default="0">
+								<EnumValues>
+									<Enum value="0" text="定值注入"/>
+									<Enum value="1" text="持续注入"/>
+								</EnumValues>
+							</Control>
+							<Control type="int" name="波特率(bit/s)" key="Baud_rate" default="0" min="0" max="1000000"/>
+							<Control type="double" name="延迟时间(us)" key="delay_time" default="0.0" min="0.0" max="500000.0"/>
+						</Controls>
+					</FaultType>
+
+					<!-- 数据字替换 -->
+					<FaultType name="数据字替换" key="data_word_replace">
+						<Controls>
+							<Control type="enum" name="通道选择" key="channel" default="0">
+								<EnumValues>
+									<Enum value="0" text="通道1"/>
+									<Enum value="1" text="通道2"/>
+								</EnumValues>
+							</Control>
+							<Control type="double" name="持续时间(s)" key="duration" default="0.0" min="0.0" max="100000.0"/>
+							<Control type="enum" name="故障注入方式" key="inject_mode" default="0">
+								<EnumValues>
+									<Enum value="0" text="定值注入"/>
+									<Enum value="1" text="持续注入"/>
+								</EnumValues>
+							</Control>
+							<Control type="int" name="波特率(bit/s)" key="Baud_rate" default="0" min="0" max="1000000"/>
+							<Control type="enum" name="故障位置" key="fault_position" default="0">
+								<EnumValues>
+									<Enum value="0" text="Lable"/>
+									<Enum value="1" text="SDI"/>
+									<Enum value="2" text="Data"/>
+									<Enum value="3" text="SSM"/>
+									<Enum value="4" text="Parity"/>
+								</EnumValues>
+							</Control>
+							<Control type="enum" name="故障模式" key="fault_mode" default="0">
+								<EnumValues>
+									<Enum value="0" text="翻转"/>
+									<Enum value="1" text="替换"/>
+									<Enum value="2" text="插入"/>
+									<Enum value="3" text="删除"/>
+								</EnumValues>
+							</Control>
+							<Control type="int" name="故障索引(bit)" key="fault_index" default="0" min="0" max="20"/>
+							<Control type="int" name="故障长度" key="fault_length" default="0" min="0" max="255"/>
+							<Control type="int" name="故障值" key="fault_value" default="0" min="0" max="255"/>
+							<Control type="int" name="数据帧长度" key="data_length" default="0" min="0" max="65535"/>
+						</Controls>
+					</FaultType>
+				
+				</FaultTypes>
+			</FaultConfig>
+		</DeviceProfile>
+
+		<!-- 2号设备：profileKey="ARINC429" -->
+		<DeviceProfile name="ARINC429总线故障注入器" profileKey="ARINC429">
+			<FaultConfig>
+				<FaultTypes>
+					<!-- 断路-->
+					<FaultType name="断路" key="open_circuit">
+						<Controls>
+							<Control type="enum" name="通道选择" key="channel" default="0">
+								<EnumValues>
+									<Enum value="0" text="通道1"/>
+									<Enum value="1" text="通道2"/>
+								</EnumValues>
+							</Control>
+							<Control type="double" name="持续时间(s)" key="duration" default="0.0" min="0.0" max="100000.0"/>
+							<Control type="enum" name="故障注入方式" key="inject_mode" default="0">
+								<EnumValues>
+									<Enum value="0" text="定值注入"/>
+									<Enum value="1" text="持续注入"/>
+								</EnumValues>
+							</Control>
+							<Control type="checkbox" name="故障注入类型" key="inject_type" >
+								<CheckboxValues>
+									<Checkbox value="0" text="正信号" checked="false"/>
+									<Checkbox value="1" text="负信号" checked="false"/>
+									<Checkbox value="2" text="正信号与负信号" checked="false"/>
+									<Checkbox value="3" text="GND" checked="false"/>
+								</CheckboxValues>
+							</Control>
+						</Controls>
+					</FaultType>
+
+					<!-- 短路 -->
+					<FaultType name="短路" key="short_circuit">
+						<Controls>
+							<Control type="enum" name="通道选择" key="channel" default="0">
+								<EnumValues>
+									<Enum value="0" text="通道1"/>
+									<Enum value="1" text="通道2"/>
+								</EnumValues>
+							</Control>
+							<Control type="double" name="持续时间(s)" key="duration" default="0.0" min="0.0" max="100000.0"/>
+							<Control type="enum" name="故障注入方式" key="inject_mode" default="0">
+								<EnumValues>
+									<Enum value="0" text="定值注入"/>
+									<Enum value="1" text="持续注入"/>
+								</EnumValues>
+							</Control>
+							<Control type="checkbox" name="故障注入类型" key="inject_type" >
+								<CheckboxValues>
+									<Checkbox value="0" text="正信号与负信号" checked="false"/>
+									<Checkbox value="1" text="正信号与GND" checked="false"/>
+									<Checkbox value="2" text="负信号与GND" checked="false"/>
+								</CheckboxValues>
+							</Control>
+						</Controls>
+					</FaultType>
+
+					<!-- 串行阻抗 -->
+					<FaultType name="串行阻抗" key="serial_impedance">
+						<Controls>
+							<Control type="enum" name="通道选择" key="channel" default="0">
+								<EnumValues>
+									<Enum value="0" text="通道1"/>
+									<Enum value="1" text="通道2"/>
+								</EnumValues>
+							</Control>
+							<Control type="double" name="持续时间(s)" key="duration" default="0.0" min="0.0" max="100000.0"/>
+							<Control type="enum" name="故障注入方式" key="inject_mode" default="0">
+								<EnumValues>
+									<Enum value="0" text="定值注入"/>
+									<Enum value="1" text="持续注入"/>
+								</EnumValues>
+							</Control>
+							<Control type="double" name="输出阻值(Ω)" key="resistance" default="0.0" min="0.0" max="1000000.0"/>
+							<Control type="checkbox" name="故障注入类型" key="inject_type" >
+								<CheckboxValues>
+									<Checkbox value="0" text="正信号串行阻抗" checked="false"/>
+									<Checkbox value="1" text="负信号串行阻抗" checked="false"/>
+									<Checkbox value="2" text="GND串行阻抗" checked="false"/>
+								</CheckboxValues>
+							</Control>
+						</Controls>
+					</FaultType>
+
+					<!-- 并行阻抗 -->
+					<FaultType name="并行阻抗" key="parallel_impedance">
+						<Controls>
+							<Control type="enum" name="通道选择" key="channel" default="0">
+								<EnumValues>
+									<Enum value="0" text="通道1"/>
+									<Enum value="1" text="通道2"/>
+								</EnumValues>
+							</Control>
+							<Control type="double" name="持续时间(s)" key="duration" default="0.0" min="0.0" max="100000.0"/>
+							<Control type="enum" name="故障注入方式" key="inject_mode" default="0">
+								<EnumValues>
+									<Enum value="0" text="定值注入"/>
+									<Enum value="1" text="持续注入"/>
+								</EnumValues>
+							</Control>
+							<Control type="double" name="输出阻值(Ω)" key="resistance" default="0.0" min="0.0" max="1000000.0"/>
+							<Control type="checkbox" name="故障注入类型" key="inject_type" >
+								<CheckboxValues>
+									<Checkbox value="0" text="正信号对负信号并行阻抗" checked="false"/>
+									<Checkbox value="1" text="正信号对GND并行阻抗" checked="false"/>
+									<Checkbox value="2" text="负信号对GND并行阻抗" checked="false"/>
+								</CheckboxValues>
+							</Control>
+						</Controls>
+					</FaultType>
+
+					<!-- 幅度调节 -->
+					<FaultType name="幅度调节" key="amplitude_adjust">
+						<Controls>
+							<Control type="enum" name="通道选择" key="channel" default="0">
+								<EnumValues>
+									<Enum value="0" text="通道1"/>
+									<Enum value="1" text="通道2"/>
+								</EnumValues>
+							</Control>
+							<Control type="double" name="持续时间(s)" key="duration" default="0.0" min="0.0" max="100000.0"/>
+							<Control type="enum" name="故障注入方式" key="inject_mode" default="0">
+								<EnumValues>
+									<Enum value="0" text="定值注入"/>
+									<Enum value="1" text="持续注入"/>
+								</EnumValues>
+							</Control>
+							<Control type="double" name="高电平幅度(V)" key="high_amplitude" default="3.3" min="0.0" max="10.0"/>
+							<Control type="double" name="低电平幅度(V)" key="low_amplitude" default="0.0" min="-10.0" max="0.0"/>
+						</Controls>
+					</FaultType>
+
+					<!-- 共模电压调节 -->
+					<FaultType name="共模电压调节" key="common_mode_voltage">
+						<Controls>
+							<Control type="enum" name="通道选择" key="channel" default="0">
+								<EnumValues>
+									<Enum value="0" text="通道1"/>
+									<Enum value="1" text="通道2"/>
+								</EnumValues>
+							</Control>
+							<Control type="double" name="持续时间(s)" key="duration" default="0.0" min="0.0" max="100000.0"/>
+							<Control type="enum" name="故障注入方式" key="inject_mode" default="0">
+								<EnumValues>
+									<Enum value="0" text="定值注入"/>
+									<Enum value="1" text="持续注入"/>
+								</EnumValues>
+							</Control>
+							<Control type="double" name="共模电压值(V)" key="voltage_value" default="0.0" min="-4.0" max="4.0"/>
+						</Controls>
+					</FaultType>
+
+					<!-- 噪声叠加 -->
+					<FaultType name="噪声叠加" key="noise_superposition">
+						<Controls>
+							<Control type="enum" name="通道选择" key="channel" default="0">
+								<EnumValues>
+									<Enum value="0" text="通道1"/>
+									<Enum value="1" text="通道2"/>
+								</EnumValues>
+							</Control>
+							<Control type="double" name="持续时间(s)" key="duration" default="0.0" min="0.0" max="100000.0"/>
+							<Control type="enum" name="故障注入方式" key="inject_mode" default="0">
+								<EnumValues>
+									<Enum value="0" text="定值注入"/>
+									<Enum value="1" text="持续注入"/>
+								</EnumValues>
+							</Control>
+							<Control type="double" name="噪声幅度(V)" key="noise_amplitude" default="0.0" min="0.0" max="8.0"/>
+							<Control type="enum" name="噪声类型" key="noise_type" default="0">
+								<EnumValues>
+									<Enum value="0" text="正弦波"/>
+									<Enum value="1" text="方波"/>
+									<Enum value="2" text="三角波"/>
+									<Enum value="3" text="白噪声"/>
+								</EnumValues>
+							</Control>
+							<Control type="int" name="噪声频率(Hz)" key="noise_Frequency" default="0" min="0" max="1000000"/>
+						</Controls>
+					</FaultType>
+
+					<!-- 斜率调节 -->
+					<FaultType name="斜率调节" key="slope_adjust">
+						<Controls>
+							<Control type="enum" name="通道选择" key="channel" default="0">
+								<EnumValues>
+									<Enum value="0" text="通道1"/>
+									<Enum value="1" text="通道2"/>
+								</EnumValues>
+							</Control>
+							<Control type="double" name="持续时间(s)" key="duration" default="0.0" min="0.0" max="100000.0"/>
+							<Control type="enum" name="故障注入方式" key="inject_mode" default="0">
+								<EnumValues>
+									<Enum value="0" text="定值注入"/>
+									<Enum value="1" text="持续注入"/>
+								</EnumValues>
+							</Control>
+							<Control type="double" name="输出斜率(V/ms)" key="slope" default="0.0" min="0.01" max="50.0"/>
+						</Controls>
+					</FaultType>
+
+					<!-- 信号延迟 -->
+					<FaultType name="信号延迟" key="signal_delay">
+						<Controls>
+							<Control type="enum" name="通道选择" key="channel" default="0">
+								<EnumValues>
+									<Enum value="0" text="通道1"/>
+									<Enum value="1" text="通道2"/>
+								</EnumValues>
+							</Control>
+							<Control type="double" name="持续时间(s)" key="duration" default="0.0" min="0.0" max="100000.0"/>
+							<Control type="enum" name="故障注入方式" key="inject_mode" default="0">
+								<EnumValues>
+									<Enum value="0" text="定值注入"/>
+									<Enum value="1" text="持续注入"/>
+								</EnumValues>
+							</Control>
+							<Control type="int" name="波特率(bit/s)" key="Baud_rate" default="0" min="0" max="1000000"/>
+							<Control type="double" name="延迟时间(us)" key="delay_time" default="0.0" min="0.0" max="500000.0"/>
+						</Controls>
+					</FaultType>
+
+					<!-- 速率调节 -->
+					<FaultType name="速率调节" key="rate_regulation">
+						<Controls>
+							<Control type="enum" name="通道选择" key="channel" default="0">
+								<EnumValues>
+									<Enum value="0" text="通道1"/>
+									<Enum value="1" text="通道2"/>
+								</EnumValues>
+							</Control>
+							<Control type="double" name="持续时间(s)" key="duration" default="0.0" min="0.0" max="100000.0"/>
+							<Control type="enum" name="故障注入方式" key="inject_mode" default="0">
+								<EnumValues>
+									<Enum value="0" text="定值注入"/>
+									<Enum value="1" text="持续注入"/>
+								</EnumValues>
+							</Control>
+							<Control type="int" name="波特率(bit/s)" key="Baud_rate" default="0" min="0" max="1000000"/>
+							<Control type="double" name="调节比例(%)" key="regulation_ratio" default="0.0" min="0.0" max="120.0"/>
+						</Controls>
+					</FaultType>
+
+					<!-- 数据字替换 -->
+					<FaultType name="数据字替换" key="data_word_replace">
+						<Controls>
+							<Control type="enum" name="通道选择" key="channel" default="0">
+								<EnumValues>
+									<Enum value="0" text="通道1"/>
+									<Enum value="1" text="通道2"/>
+								</EnumValues>
+							</Control>
+							<Control type="double" name="持续时间(s)" key="duration" default="0.0" min="0.0" max="100000.0"/>
+							<Control type="enum" name="故障注入方式" key="inject_mode" default="0">
+								<EnumValues>
+									<Enum value="0" text="定值注入"/>
+									<Enum value="1" text="持续注入"/>
+								</EnumValues>
+							</Control>
+							<Control type="int" name="波特率(bit/s)" key="Baud_rate" default="0" min="0" max="1000000"/>
+							<Control type="enum" name="故障位置" key="fault_position" default="0">
+								<EnumValues>
+									<Enum value="0" text="Lable"/>
+									<Enum value="1" text="SDI"/>
+									<Enum value="2" text="Data"/>
+									<Enum value="3" text="SSM"/>
+									<Enum value="4" text="Parity"/>
+								</EnumValues>
+							</Control>
+							<Control type="enum" name="故障模式" key="fault_mode" default="0">
+								<EnumValues>
+									<Enum value="0" text="翻转"/>
+									<Enum value="1" text="固高"/>
+									<Enum value="2" text="固低"/>
+									<Enum value="3" text="替换"/>
+									<Enum value="4" text="插入"/>
+									<Enum value="5" text="删除"/>
+								</EnumValues>
+							</Control>
+							<Control type="int" name="故障索引(bit)" key="fault_index" default="0" min="0" max="20"/>
+							<Control type="int" name="故障长度" key="fault_length" default="0" min="0" max="255"/>
+							<Control type="int" name="故障值" key="fault_value" default="0" min="0" max="255"/>
+							<Control type="int" name="数据帧长度" key="data_length" default="0" min="0" max="65535"/>
+						</Controls>
+					</FaultType>
+				</FaultTypes>
+			</FaultConfig>
+		</DeviceProfile>
+	</DeviceProfiles>
+
+	<!-- 3. 下发指令规则 -->
+	<GlobalCommandRules>
+		<!-- 通用配置：总长度30字节，校验和在第30字节（累加和取模255） -->
+		<CommonConfig cmdTotalBytes="30" checksumByte="30" checksumType="sum_mod_255"/>
+
+		<!-- ===================== ARINC429指令规则 ===================== -->
+		<DeviceCommandRules profileKey="ARINC429">
+			<!-- ===================== 物理层-断路故障 ===================== -->
+			<CommandRule faultKey="open_circuit">
+				<!-- 字节1：组（00=第一组，01=第二组） -->
+				<Byte index="1" paramKey="group" fixedValue="" bitLength="8"/>
+				<!-- 字节2：通道(1bit)+故障类型(2bit)+故障属性(5bit) -->
+				<Byte index="2">
+					<!-- bit0（第1位）：通道（0=1通道，1=2通道） -->
+					<BitSegment bitOffset="0" bitLength="1" paramKey="channel"/>
+					<!-- bit1-2（第2-3位）：故障类型（1=物理层） -->
+					<BitSegment bitOffset="1" bitLength="2" fixedValue="01"/>
+					<!-- bit3-7（第4-8位）：故障属性（物理层-断路） -->
+					<BitSegment bitOffset="3" bitLength="5" paramKey="inject_type" mapKey="phy_open_attr_429"/>
+				</Byte>
+				<!-- 字节3-25：备用（默认0） -->
+				<Byte index="3" fixedValue="00" byteLength="23"/>
+				<!-- 字节26-29：备用（默认0） -->
+				<Byte index="26" fixedValue="00" byteLength="4"/>
+			</CommandRule>
+
+			<!-- ===================== 物理层-短路故障 ===================== -->
+			<CommandRule faultKey="short_circuit">
+				<!-- 字节1：组（00=第一组，01=第二组） -->
+				<Byte index="1" paramKey="group" fixedValue="" bitLength="8"/>
+				<Byte index="2">
+					<!-- bit0（第1位）：通道（0=1通道，1=2通道） -->
+					<BitSegment bitOffset="0" bitLength="1" paramKey="channel"/>
+					<!-- bit1-2（第2-3位）：故障类型（1=物理层） -->
+					<BitSegment bitOffset="1" bitLength="2" fixedValue="01"/>
+					<!-- bit3-7（第4-8位）：故障属性（物理层-短路） -->
+					<BitSegment bitOffset="3" bitLength="5" paramKey="inject_type" mapKey="phy_short_attr_429"/>
+				</Byte>
+				<!-- 字节3-25：备用（默认0） -->
+				<Byte index="3" fixedValue="00" byteLength="23"/>
+				<!-- 字节26-29：备用（默认0） -->
+				<Byte index="26" fixedValue="00" byteLength="4"/>
+			</CommandRule>
+
+			<!-- ===================== 物理层-串行阻抗故障 ===================== -->
+			<CommandRule faultKey="serial_impedance">
+				<Byte index="1" paramKey="group" fixedValue="" bitLength="8"/>
+				<Byte index="2">
+					<BitSegment bitOffset="0" bitLength="1" paramKey="channel"/>
+					<BitSegment bitOffset="1" bitLength="2" fixedValue="01"/>
+					<!-- 物理层 -->
+					<BitSegment bitOffset="3" bitLength="5" paramKey="inject_type" mapKey="phy_serial_attr_429"/>
+				</Byte>
+				<!-- 字节3-6：电阻 -->
+				<Byte index="3" paramKey="resistance" byteLength="4" endian="big" scale="10"/>
+				<!-- 字节7-25：备用 -->
+				<Byte index="7" fixedValue="00" byteLength="19"/>
+				<!-- 字节26-29：备用 -->
+				<Byte index="26" fixedValue="00" byteLength="4"/>
+			</CommandRule>
+
+			<!-- ===================== 物理层-并行阻抗故障 ===================== -->
+			<CommandRule faultKey="parallel_impedance">
+				<Byte index="1" paramKey="group" fixedValue="" bitLength="8"/>
+				<Byte index="2">
+					<BitSegment bitOffset="0" bitLength="1" paramKey="channel"/>
+					<BitSegment bitOffset="1" bitLength="2" fixedValue="01"/>
+					<!-- 物理层 -->
+					<BitSegment bitOffset="3" bitLength="5" paramKey="inject_type" mapKey="phy_parallel_attr_429"/>
+				</Byte>
+				<!-- 字节3-6：电阻 -->
+				<Byte index="3" paramKey="resistance" byteLength="4" endian="big" scale="10"/>
+				<!-- 字节7-25：备用 -->
+				<Byte index="7" fixedValue="00" byteLength="19"/>
+				<!-- 字节26-29：备用 -->
+				<Byte index="26" fixedValue="00" byteLength="4"/>
+			</CommandRule>
+
+			<!-- ===================== 电气层-幅度调节故障（ARINC429） ===================== -->
+			<CommandRule faultKey="amplitude_adjust">
+				<Byte index="1" paramKey="group" fixedValue="" bitLength="8"/>
+				<Byte index="2">
+					<BitSegment bitOffset="0" bitLength="1" paramKey="channel"/>
+					<BitSegment bitOffset="1" bitLength="2" fixedValue="10"/>
+					<!-- 电气层 -->
+					<BitSegment bitOffset="3" bitLength="5" fixedValue="00001"/>
+					<!-- 幅度调节属性（1） -->
+				</Byte>
+				<!-- 字节3-4：高电平幅度 -->
+				<Byte index="3" paramKey="high_amplitude" byteLength="2" endian="big" scale="1" />
+				<!-- 字节5-6：低电平幅度 -->
+				<Byte index="5" paramKey="low_amplitude" byteLength="2" endian="big" scale="1"/>
+				<!-- 字节7-25：备用 -->
+				<Byte index="7" fixedValue="00" byteLength="19"/>
+				<!-- 字节26-29：备用 -->
+				<Byte index="26" fixedValue="00" byteLength="4"/>
+			</CommandRule>
+
+			<!-- ===================== 电气层-共模电压故障是7（ARINC429） ===================== -->
+			<CommandRule faultKey="common_mode_voltage">
+				<Byte index="1" paramKey="group" fixedValue="" bitLength="8"/>
+				<Byte index="2">
+					<BitSegment bitOffset="0" bitLength="1" paramKey="channel"/>
+					<BitSegment bitOffset="1" bitLength="2" fixedValue="10"/>
+					<!-- 电气层 -->
+					<BitSegment bitOffset="3" bitLength="5" fixedValue="00111"/>
+				</Byte>
+				<!-- 字节3-4：共模电压 -->
+				<Byte index="3" paramKey="voltage_value" byteLength="2" endian="big" scale="1" />
+				<!-- 字节5-25：备用 -->
+				<Byte index="5" fixedValue="00" byteLength="21"/>
+				<!-- 字节26-29：备用 -->
+				<Byte index="26" fixedValue="00" byteLength="4"/>
+			</CommandRule>
+
+			<!-- ===================== 电气层-斜率故障（ARINC429） ===================== -->
+			<CommandRule faultKey="slope_adjust">
+				<Byte index="1" paramKey="group" fixedValue="" bitLength="8"/>
+				<Byte index="2">
+					<BitSegment bitOffset="0" bitLength="1" paramKey="channel"/>
+					<BitSegment bitOffset="1" bitLength="2" fixedValue="10"/>
+					<!-- 电气层 -->
+					<BitSegment bitOffset="3" bitLength="5" fixedValue="00010"/>
+				</Byte>
+				<!-- 字节3-10：斜率 -->
+				<Byte index="3" paramKey="slope" byteLength="8" endian="big"/>
+				<!-- 字节11-25：备用 -->
+				<Byte index="11" fixedValue="00" byteLength="15"/>
+				<!-- 字节26-29：备用 -->
+				<Byte index="26" fixedValue="00" byteLength="4"/>
+			</CommandRule>
+			
+			<!-- ===================== 电气层-噪声叠加故障（ARINC429） ===================== -->
+			<CommandRule faultKey="noise_superposition">
+				<Byte index="1" paramKey="group" fixedValue="" bitLength="8"/>
+				<Byte index="2">
+					<BitSegment bitOffset="0" bitLength="1" paramKey="channel"/>
+					<BitSegment bitOffset="1" bitLength="2" fixedValue="10"/>
+					<!-- 电气层 -->
+					<BitSegment bitOffset="3" bitLength="5" fixedValue="00100"/>
+				</Byte>
+				<!-- 字节3：噪声类型（1字节） -->
+				<Byte index="3" paramKey="noise_type"/>
+				<!-- 字节4-5：噪声幅度 -->
+				<Byte index="4" paramKey="noise_amplitude" byteLength="2" endian="big" scale="1"/>
+				<!-- 字节6-9：噪声频率（4字节，大端） -->
+				<Byte index="6" paramKey="noise_Frequency" byteLength="4" endian="big" scale="1"/>
+				<!-- 字节10-25：备用 -->
+				<Byte index="10" fixedValue="00" byteLength="16"/>
+				<!-- 字节26-29：备用 -->
+				<Byte index="26" fixedValue="00" byteLength="4"/>
+			</CommandRule>
+
+			<!-- ===================== 协议层-信号延迟故障（ARINC429） ===================== -->
+			<CommandRule faultKey="signal_delay">
+				<Byte index="1" paramKey="group" fixedValue="" bitLength="8"/>
+				<Byte index="2">
+					<BitSegment bitOffset="0" bitLength="1" paramKey="channel"/>
+					<BitSegment bitOffset="1" bitLength="2" fixedValue="11"/>
+					<!-- 协议层 -->
+					<BitSegment bitOffset="3" bitLength="5" fixedValue="00001"/>
+				</Byte>
+				<!-- 字节3-6：波特率（4字节） -->
+				<Byte index="3" paramKey="Baud_rate" byteLength="4" endian="big"/>
+				<!-- 字节7-10：延迟值 -->
+				<Byte index="7" paramKey="delay_time" byteLength="4" endian="big" scale="2"/>
+				<!-- 字节11-25：备用 -->
+				<Byte index="11" fixedValue="00" byteLength="15"/>
+				<!-- 字节26-29：备用 -->
+				<Byte index="26" fixedValue="00" byteLength="4"/>
+			</CommandRule>
+
+			<!-- ===================== 协议层-数据字替换故障（ARINC429） ===================== -->
+			<CommandRule faultKey="data_word_replace">
+				<Byte index="1" paramKey="group" fixedValue="" bitLength="8"/>
+				<Byte index="2">
+					<BitSegment bitOffset="0" bitLength="1" paramKey="channel"/>
+					<BitSegment bitOffset="1" bitLength="2" fixedValue="11"/>
+					<!-- 协议层 -->
+					<BitSegment bitOffset="3" bitLength="5" fixedValue="00000"/>
+				</Byte>
+				<!-- 字节3-6：波特率（4字节） -->
+				<Byte index="3" paramKey="Baud_rate" byteLength="4" endian="big"/>
+				<!-- 字节7：故障位置 -->
+				<Byte index="7" paramKey="fault_position"/>
+				<!-- 字节8：故障模式 -->
+				<Byte index="8" paramKey="fault_mode"/>
+				<!-- 字节9：故障索引 -->
+				<Byte index="9" paramKey="fault_index"/>
+				<!-- 字节10：故障长度 -->
+				<Byte index="10" paramKey="fault_length"/>
+				<!-- 字节11-14：故障值 -->
+				<Byte index="11" paramKey="fault_value" byteLength="4" endian="big"/>
+				<!-- 字节15-18：数据帧长度（4字节） -->
+				<Byte index="15" paramKey="data_length" byteLength="4" />
+				<!-- 字节19-25：备用 -->
+				<Byte index="19" fixedValue="00" byteLength="10"/>
+				<!-- 字节26-29：备用 -->
+				<Byte index="26" fixedValue="00" byteLength="4"/>
+			</CommandRule>
+
+			<!-- ===================== 协议层-速率调节故障（ARINC429） ===================== -->
+			<CommandRule faultKey="rate_regulation">
+				<Byte index="1" paramKey="group" fixedValue="" bitLength="8"/>
+				<Byte index="2">
+					<BitSegment bitOffset="0" bitLength="1" paramKey="channel"/>
+					<BitSegment bitOffset="1" bitLength="2" fixedValue="11"/>
+					<!-- 协议层 -->
+					<BitSegment bitOffset="3" bitLength="5" fixedValue="00010"/>
+				</Byte>
+				<!-- 字节3-6：波特率（4字节） -->
+				<Byte index="3" paramKey="Baud_rate" byteLength="4" endian="big"/>
+				<!-- 字节7：调节比例值 -->
+				<Byte index="7" paramKey="regulation_ratio" byteLength="1" endian="big"/>
+				<!-- 字节8-25：备用 -->
+				<Byte index="8" fixedValue="00" byteLength="18"/>
+				<!-- 字节26-29：备用 -->
+				<Byte index="26" fixedValue="00" byteLength="4"/>
+			</CommandRule>
+
+			<!-- ===================== 其他故障（ARINC429默认） ===================== -->
+			<CommandRule faultKey="default">
+				<Byte index="1" paramKey="group" fixedValue="" bitLength="8"/>
+				<Byte index="2">
+					<BitSegment bitOffset="0" bitLength="1" paramKey="channel"/>
+					<BitSegment bitOffset="1" bitLength="2" fixedValue="00"/>
+					<!-- 无故障 -->
+					<BitSegment bitOffset="3" bitLength="5" fixedValue="00000"/>
+				</Byte>
+				<Byte index="3" fixedValue="00" byteLength="23"/>
+				<Byte index="26" fixedValue="00" byteLength="4"/>
+			</CommandRule>
+
+			<!-- ===================== ARINC429故障属性映射表 ===================== -->
+			<MappingTables>
+				<!-- 物理层-断路故障属性映射 -->
+				<MappingTable key="phy_open_attr_429">
+					<Item paramValue="0" cmdValue="00000"/>
+					<!-- 正信号 -->
+					<Item paramValue="1" cmdValue="00001"/>
+					<!-- 负信号 -->
+					<Item paramValue="2" cmdValue="00010"/>
+					<!-- 正+负信号 -->
+					<Item paramValue="3" cmdValue="00011"/>
+					<!-- GND -->
+				</MappingTable>
+				
+				<!-- 物理层-短路故障属性映射 -->
+				<MappingTable key="phy_short_attr_429">
+					<Item paramValue="0" cmdValue="00100"/>
+					<!-- 正+负信号短路 -->
+					<Item paramValue="1" cmdValue="00101"/>
+					<!-- 正+GND短路 -->
+					<Item paramValue="2" cmdValue="00110"/>
+					<!-- 负+GND短路 -->
+				</MappingTable>
+				
+				<!-- 物理层-串行阻抗故障属性映射 -->
+				<MappingTable key="phy_serial_attr_429">
+					<Item paramValue="0" cmdValue="00111"/>
+					<!-- 正信号串行阻抗 -->
+					<Item paramValue="1" cmdValue="01000"/>
+					<!-- 负信号串行阻抗 -->
+					<Item paramValue="2" cmdValue="01001"/>
+					<!-- GND串行阻抗 -->
+				</MappingTable>
+				
+				<!-- 物理层-并行阻抗故障属性映射 -->
+				<MappingTable key="phy_parallel_attr_429">
+					<Item paramValue="0" cmdValue="01010"/>
+					<!-- 正信号对负信号并行阻抗 -->
+					<Item paramValue="1" cmdValue="01011"/>
+					<!-- 正信号对GND并行阻抗 -->
+					<Item paramValue="2" cmdValue="01100"/>
+					<!-- 负信号对GND并行阻抗 -->
+				</MappingTable>
+			</MappingTables>
+		</DeviceCommandRules>
+		
+		<!-- ===================== ARINC825指令规则 ===================== -->
+		<DeviceCommandRules profileKey="ARINC825">
+			<!-- ===================== 物理层-断路故障 ===================== -->
+			<CommandRule faultKey="open_circuit">
+				<!-- 字节1：组（00=第一组，01=第二组） -->
+				<Byte index="1" paramKey="group" fixedValue="" bitLength="8"/>
+				<!-- 字节2：通道(1bit)+故障类型(2bit)+故障属性(5bit) -->
+				<Byte index="2">
+					<!-- bit0（第1位）：通道（0=1通道，1=2通道） -->
+					<BitSegment bitOffset="0" bitLength="1" paramKey="channel"/>
+					<!-- bit1-2（第2-3位）：故障类型（1=物理层） -->
+					<BitSegment bitOffset="1" bitLength="2" fixedValue="01"/>
+					<!-- bit3-7（第4-8位）：故障属性（物理层-断路） -->
+					<BitSegment bitOffset="3" bitLength="5" paramKey="inject_type" mapKey="phy_open_attr_825"/>
+				</Byte>
+				<!-- 字节3-25：备用（默认0） -->
+				<Byte index="3" fixedValue="00" byteLength="23"/>
+				<!-- 字节26-29：备用（默认0） -->
+				<Byte index="26" fixedValue="00" byteLength="4"/>
+			</CommandRule>
+
+			<!-- ===================== 物理层-短路故障 ===================== -->
+			<CommandRule faultKey="short_circuit">
+				<!-- 字节1：组（00=第一组，01=第二组） -->
+				<Byte index="1" paramKey="group" fixedValue="" bitLength="8"/>
+				<Byte index="2">
+					<!-- bit0（第1位）：通道（0=1通道，1=2通道） -->
+					<BitSegment bitOffset="0" bitLength="1" paramKey="channel"/>
+					<!-- bit1-2（第2-3位）：故障类型（1=物理层） -->
+					<BitSegment bitOffset="1" bitLength="2" fixedValue="01"/>
+					<!-- bit3-7（第4-8位）：故障属性（物理层-短路） -->
+					<BitSegment bitOffset="3" bitLength="5" paramKey="inject_type" mapKey="phy_short_attr_825"/>
+				</Byte>
+				<!-- 字节3-25：备用（默认0） -->
+				<Byte index="3" fixedValue="00" byteLength="23"/>
+				<!-- 字节26-29：备用（默认0） -->
+				<Byte index="26" fixedValue="00" byteLength="4"/>
+			</CommandRule>
+
+			<!-- ===================== 物理层-串行阻抗故障 ===================== -->
+			<CommandRule faultKey="serial_impedance">
+				<Byte index="1" paramKey="group" fixedValue="" bitLength="8"/>
+				<Byte index="2">
+					<BitSegment bitOffset="0" bitLength="1" paramKey="channel"/>
+					<BitSegment bitOffset="1" bitLength="2" fixedValue="01"/>
+					<!-- 物理层 -->
+					<BitSegment bitOffset="3" bitLength="5" paramKey="inject_type" mapKey="phy_serial_attr_825"/>
+				</Byte>
+				<!-- 字节3-6：电阻 -->
+				<Byte index="3" paramKey="resistance" byteLength="4" endian="big" scale="10"/>
+				<!-- 字节7-25：备用 -->
+				<Byte index="7" fixedValue="00" byteLength="19"/>
+				<!-- 字节26-29：备用 -->
+				<Byte index="26" fixedValue="00" byteLength="4"/>
+			</CommandRule>
+
+			<!-- ===================== 物理层-并行阻抗故障 ===================== -->
+			<CommandRule faultKey="parallel_impedance">
+				<Byte index="1" paramKey="group" fixedValue="" bitLength="8"/>
+				<Byte index="2">
+					<BitSegment bitOffset="0" bitLength="1" paramKey="channel"/>
+					<BitSegment bitOffset="1" bitLength="2" fixedValue="01"/>
+					<!-- 物理层 -->
+					<BitSegment bitOffset="3" bitLength="5" paramKey="inject_type" mapKey="phy_parallel_attr_825"/>
+				</Byte>
+				<!-- 字节3-6：电阻 -->
+				<Byte index="3" paramKey="resistance" byteLength="4" endian="big" scale="10"/>
+				<!-- 字节7-25：备用 -->
+				<Byte index="7" fixedValue="00" byteLength="19"/>
+				<!-- 字节26-29：备用 -->
+				<Byte index="26" fixedValue="00" byteLength="4"/>
+			</CommandRule>
+
+			<!-- ===================== 电气层-幅度调节故障（ARINC825） ===================== -->
+			<CommandRule faultKey="amplitude_adjust">
+				<Byte index="1" paramKey="group" fixedValue="" bitLength="8"/>
+				<Byte index="2">
+					<BitSegment bitOffset="0" bitLength="1" paramKey="channel"/>
+					<BitSegment bitOffset="1" bitLength="2" fixedValue="10"/>
+					<!-- 电气层 -->
+					<BitSegment bitOffset="3" bitLength="5" fixedValue="00001"/>
+					<!-- 幅度调节属性 -->
+				</Byte>
+				<!-- 字节3-4：高电平幅度 -->
+				<Byte index="3" paramKey="high_amplitude" byteLength="2" endian="big" scale="1" />
+				<!-- 字节5-6：低电平幅度 -->
+				<Byte index="5" paramKey="low_amplitude" byteLength="2" endian="big" scale="1"/>
+				<!-- 字节7-25：备用 -->
+				<Byte index="7" fixedValue="00" byteLength="19"/>
+				<!-- 字节26-29：备用 -->
+				<Byte index="26" fixedValue="00" byteLength="4"/>
+			</CommandRule>
+
+			<!-- ===================== 电气层-共模电压故障（ARINC825） ===================== -->
+			<CommandRule faultKey="common_mode_voltage">
+				<Byte index="1" paramKey="group" fixedValue="" bitLength="8"/>
+				<Byte index="2">
+					<BitSegment bitOffset="0" bitLength="1" paramKey="channel"/>
+					<BitSegment bitOffset="1" bitLength="2" fixedValue="10"/>
+					<!-- 电气层 -->
+					<BitSegment bitOffset="3" bitLength="5" fixedValue="00111"/>
+				</Byte>
+				<!-- 字节3-4：共模电压 -->
+				<Byte index="3" paramKey="voltage_value" byteLength="2" endian="big" scale="1" />
+				<!-- 字节5-25：备用 -->
+				<Byte index="5" fixedValue="00" byteLength="21"/>
+				<!-- 字节26-29：备用 -->
+				<Byte index="26" fixedValue="00" byteLength="4"/>
+			</CommandRule>
+
+			<!-- ===================== 电气层-斜率故障（ARINC825） ===================== -->
+			<CommandRule faultKey="slope_adjust">
+				<Byte index="1" paramKey="group" fixedValue="" bitLength="8"/>
+				<Byte index="2">
+					<BitSegment bitOffset="0" bitLength="1" paramKey="channel"/>
+					<BitSegment bitOffset="1" bitLength="2" fixedValue="10"/>
+					<!-- 电气层 -->
+					<BitSegment bitOffset="3" bitLength="5" fixedValue="00010"/>
+				</Byte>
+				<!-- 字节3-10：斜率 -->
+				<Byte index="3" paramKey="slope" byteLength="8" endian="big"/>
+				<!-- 字节11-25：备用 -->
+				<Byte index="11" fixedValue="00" byteLength="15"/>
+				<!-- 字节26-29：备用 -->
+				<Byte index="26" fixedValue="00" byteLength="4"/>
+			</CommandRule>
+			
+			<!-- ===================== 电气层-噪声叠加故障（ARINC825） ===================== -->
+			<CommandRule faultKey="noise_superposition">
+				<Byte index="1" paramKey="group" fixedValue="" bitLength="8"/>
+				<Byte index="2">
+					<BitSegment bitOffset="0" bitLength="1" paramKey="channel"/>
+					<BitSegment bitOffset="1" bitLength="2" fixedValue="10"/>
+					<!-- 电气层 -->
+					<BitSegment bitOffset="3" bitLength="5" fixedValue="00100"/>
+				</Byte>
+				<!-- 字节3：噪声类型 -->
+				<Byte index="3" paramKey="noise_type"/>
+				<!-- 字节4-5：噪声幅度 -->
+				<Byte index="4" paramKey="noise_amplitude" byteLength="2" endian="big" scale="1"/>
+				<!-- 字节6-9：噪声频率 -->
+				<Byte index="6" paramKey="noise_Frequency" byteLength="4" endian="big"/>
+				<!-- 字节10-25：备用 -->
+				<Byte index="10" fixedValue="00" byteLength="16"/>
+				<!-- 字节26-29：备用 -->
+				<Byte index="26" fixedValue="00" byteLength="4"/>
+			</CommandRule>
+
+			<!-- ===================== 协议层-信号延迟故障（ARINC429） ===================== -->
+			<CommandRule faultKey="signal_delay">
+				<Byte index="1" paramKey="group" fixedValue="" bitLength="8"/>
+				<Byte index="2">
+					<BitSegment bitOffset="0" bitLength="1" paramKey="channel"/>
+					<BitSegment bitOffset="1" bitLength="2" fixedValue="11"/>
+					<!-- 协议层 -->
+					<BitSegment bitOffset="3" bitLength="5" fixedValue="00001"/>
+				</Byte>
+				<!-- 字节3-6：波特率 -->
+				<Byte index="3" paramKey="Baud_rate" byteLength="4" endian="big"/>
+				<!-- 字节7-10：延迟值 -->
+				<Byte index="7" paramKey="delay_time" byteLength="4" endian="big" scale="1"/>
+				<!-- 字节11-25：备用 -->
+				<Byte index="11" fixedValue="00" byteLength="15"/>
+				<!-- 字节26-29：备用 -->
+				<Byte index="26" fixedValue="00" byteLength="4"/>
+			</CommandRule>
+
+			<!-- ===================== 协议层-数据字替换故障（ARINC825） ===================== -->
+			<CommandRule faultKey="data_word_replace">
+				<Byte index="1" paramKey="group" fixedValue="" bitLength="8"/>
+				<Byte index="2">
+					<BitSegment bitOffset="0" bitLength="1" paramKey="channel"/>
+					<BitSegment bitOffset="1" bitLength="2" fixedValue="11"/>
+					<!-- 协议层 -->
+					<BitSegment bitOffset="3" bitLength="5" fixedValue="00000"/>
+				</Byte>
+				<!-- 字节3-5：波特率（4字节） -->
+				<Byte index="3" paramKey="Baud_rate" byteLength="3" endian="big"/>
+				<!-- 字节6：故障位置 -->
+				<Byte index="6" paramKey="fault_position"/><!-- 实际值是输入值加1 -->
+				<!-- 字节7：故障索引 -->
+				<Byte index="7" paramKey="fault_index"/>
+				<!-- 字节8：故障模式（2位）、故障长度（6位） -->
+				<Byte index="8">
+					<!-- 故障模式：字节8的0-1位（2位） -->
+					<BitSegment bitOffset="0" bitLength="2" paramKey="fault_mode"/>
+					<!-- 故障长度：字节8的2-7位（6位） -->
+					<BitSegment bitOffset="2" bitLength="6" paramKey="fault_length"/>
+				</Byte>
+				<!-- 字节9：匹配类型 -->
+				<Byte index="9" fixedValue="00" byteLength="1"/>
+				<!-- 字节10-13：匹配ID -->
+				<Byte index="10" fixedValue="00" byteLength="4"/>
+				<!-- 字节14-21：匹配数据 -->
+				<Byte index="14" fixedValue="00" byteLength="8" />
+				<!-- 字节22-29：故障值 -->
+				<Byte index="22" paramKey="fault_value" byteLength="8" endian="big"/>
+			</CommandRule>
+
+			<!-- ===================== 协议层-速率调节故障（ARINC825） ===================== -->
+			<CommandRule faultKey="rate_regulation">
+				<Byte index="1" paramKey="group" fixedValue="" bitLength="8"/>
+				<Byte index="2">
+					<BitSegment bitOffset="0" bitLength="1" paramKey="channel"/>
+					<BitSegment bitOffset="1" bitLength="2" fixedValue="11"/>
+					<!-- 协议层 -->
+					<BitSegment bitOffset="3" bitLength="5" fixedValue="00010"/>
+				</Byte>
+				<!-- 字节3-6：波特率 -->
+				<Byte index="3" paramKey="Baud_rate" byteLength="4" endian="big"/>
+				<!-- 字节7：调节比例值 -->
+				<Byte index="7" paramKey="regulation_ratio" byteLength="1" endian="big"/>
+				<!-- 字节8-25：备用 -->
+				<Byte index="8" fixedValue="00" byteLength="18"/>
+				<!-- 字节26-29：备用 -->
+				<Byte index="26" fixedValue="00" byteLength="4"/>
+			</CommandRule>
+
+			<!-- ===================== 其他故障（ARINC825默认） ===================== -->
+			<CommandRule faultKey="default">
+				<Byte index="1" paramKey="group" fixedValue="" bitLength="8"/>
+				<Byte index="2">
+					<BitSegment bitOffset="0" bitLength="1" paramKey="channel"/>
+					<BitSegment bitOffset="1" bitLength="2" fixedValue="00"/>
+					<!-- 无故障 -->
+					<BitSegment bitOffset="3" bitLength="5" fixedValue="00000"/>
+				</Byte>
+				<Byte index="3" fixedValue="00" byteLength="23"/>
+				<Byte index="26" fixedValue="00" byteLength="4"/>
+			</CommandRule>
+
+			<!-- ===================== ARINC825故障属性映射表 ===================== -->
+			<MappingTables>
+				<!-- 物理层-断路故障属性映射 -->
+				<MappingTable key="phy_open_attr_825">
+					<Item paramValue="0" cmdValue="00000"/>
+					<!-- 正信号 -->
+					<Item paramValue="1" cmdValue="00001"/>
+					<!-- 负信号 -->
+					<Item paramValue="2" cmdValue="00010"/>
+					<!-- 正+负信号 -->
+					<Item paramValue="3" cmdValue="00011"/>
+					<!-- GND -->
+				</MappingTable>
+				
+				<!-- 物理层-短路故障属性映射 -->
+				<MappingTable key="phy_short_attr_825">
+					<Item paramValue="0" cmdValue="00100"/>
+					<!-- 正+负信号短路 -->
+					<Item paramValue="1" cmdValue="00101"/>
+					<!-- 正+GND短路 -->
+					<Item paramValue="2" cmdValue="00110"/>
+					<!-- 负+GND短路 -->
+				</MappingTable>
+				
+				<!-- 物理层-串行阻抗故障属性映射 -->
+				<MappingTable key="phy_serial_attr_825">
+					<Item paramValue="0" cmdValue="00111"/>
+					<!-- 正信号串行阻抗 -->
+					<Item paramValue="1" cmdValue="01000"/>
+					<!-- 负信号串行阻抗 -->
+					<Item paramValue="2" cmdValue="01001"/>
+					<!-- GND串行阻抗 -->
+				</MappingTable>
+				
+				<!-- 物理层-并行阻抗故障属性映射 -->
+				<MappingTable key="phy_parallel_attr_825">
+					<Item paramValue="0" cmdValue="01010"/>
+					<!-- 正信号对负信号并行阻抗 -->
+					<Item paramValue="1" cmdValue="01011"/>
+					<!-- 正信号对GND并行阻抗 -->
+					<Item paramValue="2" cmdValue="01100"/>
+					<!-- 负信号对GND并行阻抗 -->
+				</MappingTable>
+			</MappingTables>
+		</DeviceCommandRules>
+	
+
+	</GlobalCommandRules>
+
+</FaultInjectorConfig>
