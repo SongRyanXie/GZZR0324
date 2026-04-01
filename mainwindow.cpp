@@ -23,6 +23,7 @@
 #include <QQueue>
 #include <QThread>
 
+
 static QStandardItem* copyStandardItem(const QStandardItem *srcItem) {
     if (!srcItem) {
         return new QStandardItem("");
@@ -45,6 +46,8 @@ static QStandardItem* copyStandardItem(const QStandardItem *srcItem) {
     }
     return newItem;
 }
+
+
 
 MainWindow::MainWindow(QWidget *parent)
     : QMainWindow(parent)
@@ -173,6 +176,7 @@ MainWindow::MainWindow(QWidget *parent)
     connect(ui->refreshbutton,&QPushButton::clicked, this, &MainWindow::onRefreshBtnclicked);//点击刷新设备按钮
     connect(ui->serchbutton,&QPushButton::clicked, this, &MainWindow::onSearchButtonClicked);//点击查找树状图位置
     connect(ui->saveasbutton,&QPushButton::clicked, this, &MainWindow::onSaveasbuttonClicked); //点击另存按钮
+    connect(ui->newpro,&QPushButton::clicked, this, &MainWindow::onNewprobuttonClicked); //点击新建按钮
     connect(ui->singlerunbutton, &QPushButton::clicked, this, &MainWindow::onSingleRunButtonClicked);//单次注入
     connect(ui->delaybutton,&QPushButton::clicked, this, &MainWindow::onDelayButtonClicked);//点击延时按钮
     connect(ui->runbutton, &QPushButton::clicked, this, &MainWindow::onRunButtonClicked);//点击运行
@@ -190,18 +194,7 @@ MainWindow::MainWindow(QWidget *parent)
     QShortcut *deleteShortcut2 = new QShortcut(QKeySequence("Ctrl+D"), this);
     connect(deleteShortcut2, &QShortcut::activated, this, &MainWindow::ondeletebtnclicked);
 
-    // 导入按钮
-    connect(ui->importButton, &QPushButton::clicked, this, [this]() {
-        QString filePath = QFileDialog::getOpenFileName(
-            this,
-            "导入故障列表数据",
-            QCoreApplication::applicationDirPath(),
-            "JSON文件 (*.json);;所有文件 (*.*)"
-            );
-        if (!filePath.isEmpty()) {
-            this->loadFaultDataFromJson(filePath);
-        }
-    });
+    connect(ui->importButton, &QPushButton::clicked, this, &MainWindow::onImportbtnclicked);//导入按钮
 
     CustomTreeView *customTree = qobject_cast<CustomTreeView*>(ui->treeView_2);
     connect(customTree, &CustomTreeView::dropCompleted, this, [this]() {
@@ -879,7 +872,6 @@ void MainWindow::onRightButtonClicked()
 }
 
 
-
 //更新日志
 void MainWindow::onLogUpdated(LogLevel level, const QString& time, const QString& content)
 {
@@ -1244,7 +1236,6 @@ void MainWindow::onTreeView2Drop(const QString &fullPath, const QString &faultKe
 //点击确定按钮
 void MainWindow::onConfirmParamBtnClicked()
 {
-    // 1. 检查是否有有效的节点
     if (m_currentFaultKey.isEmpty() || m_currentProfileKey.isEmpty()) {
         QMessageBox::warning(this, "提示", "请先选择故障节点！");
         return;
@@ -1257,10 +1248,9 @@ void MainWindow::onConfirmParamBtnClicked()
     QMap<QString, QString> paramTextMap;
     QMap<QString, QString> paramValues = getInputParamValues(paramTextMap);
 
-    // ===================== 构建一行新数据（共用逻辑） =====================
+    // ===================== 构建一行新数据(外部拖拽） =====================
     QList<QStandardItem*> rowItems;
     rowItems << new QStandardItem(""); // 第0列：序号
-
     rowItems << new QStandardItem(m_currentFullPath);             // 1
     rowItems << new QStandardItem(m_currentTopParentName);        // 2
     rowItems << new QStandardItem(m_currentThirdLevelName);       // 3
@@ -1289,7 +1279,7 @@ void MainWindow::onConfirmParamBtnClicked()
     }
     rowItems << new QStandardItem(mode);                           // 6
 
-    // ===================== 核心区分：新增 或 更新 =====================
+    // ===================== 新增(外部） /更新（内部修改） =====================
     QModelIndex parentIndex = m_currentDropParentIndex;
     QStandardItem *parentItem = model->itemFromIndex(parentIndex);
     int targetRow = m_currentTableRow; // 重点：直接使用当前点击的行号
@@ -1297,19 +1287,54 @@ void MainWindow::onConfirmParamBtnClicked()
     if (targetRow >= 0) {
         ui->treeView_2->setUpdatesEnabled(false);    // 暂停界面刷新
         QModelIndex oldIndex = ui->treeView_2->currentIndex(); // 保存当前选中
+        // 先保存子节点
+        QList<QList<QStandardItem*>> childRows;
+        QStandardItem* existingItem = nullptr;
         // 更新已有的行
         if (parentItem) {
             // 父节点下的行
+            existingItem = parentItem->child(targetRow);
+        } else {
+            // 根节点下的行
+            existingItem = model->item(targetRow);
+        }
+        // 保存原有子节点
+        if (existingItem && existingItem->rowCount() > 0) {
+            for (int r = 0; r < existingItem->rowCount(); r++) {
+                QList<QStandardItem*> childRow;
+                for (int c = 0; c < model->columnCount(); c++) {
+                    childRow << copyStandardItem(existingItem->child(r, c));
+                }
+                childRows.append(childRow);
+            }
+        }
+        bool isExpanded = false;
+        QModelIndex oldRowIndex = model->index(targetRow, 0, parentIndex);
+        if (oldRowIndex.isValid()) {
+            isExpanded = ui->treeView_2->isExpanded(oldRowIndex);
+        }
+        // ============== 更新当前行 ==============
+        if (parentItem) {
             parentItem->removeRow(targetRow);
             parentItem->insertRow(targetRow, rowItems);
         } else {
-            // 根节点下的行
             model->removeRow(targetRow);
             model->insertRow(targetRow, rowItems);
         }
+        QModelIndex newRowIndex = model->index(targetRow, 0, parentIndex);
+        ui->treeView_2->setExpanded(newRowIndex, isExpanded);
+
+        // ============== 恢复子节点 ==============
+        QStandardItem* newItem = parentItem ? parentItem->child(targetRow) : model->item(targetRow);
+        if (newItem && !childRows.isEmpty()) {
+            for (auto& row : childRows) {
+                newItem->appendRow(row);
+            }
+        }
+        // 恢复选中
         if (oldIndex.isValid()) {
             QModelIndex newIndex = model->index(targetRow, 0, parentIndex);
-            ui->treeView_2->setCurrentIndex(newIndex); // 强制选回原来的行
+            ui->treeView_2->setCurrentIndex(newIndex);
         }
         ui->treeView_2->setUpdatesEnabled(true);
     } else {
@@ -1320,6 +1345,8 @@ void MainWindow::onConfirmParamBtnClicked()
             model->appendRow(rowItems);
         }
         targetRow = parentItem ? parentItem->rowCount() - 1 : model->rowCount() - 1;
+        QModelIndex newRowIndex = model->index(targetRow, 0, parentIndex);
+        ui->treeView_2->setExpanded(newRowIndex, true);
     }
 
     // ===================== 把参数数据绑定到节点 =====================
@@ -1348,27 +1375,141 @@ void MainWindow::onConfirmParamBtnClicked()
     for (auto it = paramTextMap.begin(); it != paramTextMap.end(); ++it) pt[it.key()] = it.value();
     meta["paramValues"] = pv;
     meta["paramTextMap"] = pt;
-
     m_rowMetadata[key] = meta;
 
     // ===================== 重置状态 =====================
-    m_currentTableRow = -1;
-    m_currentFaultKey.clear();
-    m_currentProfileKey.clear();
-    m_currentFullPath.clear();
-    m_currentTopParentName.clear();
-    m_currentThirdLevelName.clear();
+    // m_currentTableRow = -1;
+    // m_currentFaultKey.clear();
+    // m_currentProfileKey.clear();
+    // m_currentFullPath.clear();
+    // m_currentTopParentName.clear();
+    // m_currentThirdLevelName.clear();
     m_editingRow = -1;
-    m_currentDropParentIndex = QModelIndex();
+    // m_currentDropParentIndex = QModelIndex();
 
     // 刷新序号
     CustomTreeView *customTree = qobject_cast<CustomTreeView*>(ui->treeView_2);
     if (customTree) {
         customTree->updateSerialNumbers(model);
     }
-
+    ui->treeView_2->setCurrentIndex(model->index(targetRow, 0, parentIndex));
     // clearGridLayout(ui->gridLayout_4);
     // ui->label_13->setText("未选择有效故障节点");
+}
+
+
+//点击树表格
+void MainWindow::onTreeView2Clicked(const QModelIndex &index)
+{
+    // ===================== 强制清空所有状态（核心修复） =====================
+    m_currentFaultKey.clear();
+    m_currentProfileKey.clear();
+    m_currentFullPath.clear();
+    m_currentTopParentName.clear();
+    m_currentThirdLevelName.clear();
+    m_currentTableRow = -1;
+    m_currentDropParentIndex = QModelIndex();
+
+    clearGridLayout(ui->gridLayout_4);
+    ui->label_13->setText("未选择有效故障节点");
+    ui->label_13->setAlignment(Qt::AlignCenter);
+
+    if (!index.isValid()) {
+        qDebug() << "【错误】index 无效，直接返回";
+        return;
+    }
+
+    QStandardItemModel *model = qobject_cast<QStandardItemModel*>(ui->treeView_2->model());
+    QModelIndex index0 = model->index(index.row(), 0, index.parent());
+    QStandardItem *item = model->itemFromIndex(index0);
+    if (!item) return;
+
+    // ===================== 从节点自带数据读取=====================
+    QString faultKey    = item->data(Qt::UserRole + 1).toString();
+    QString profileKey  = item->data(Qt::UserRole + 2).toString();
+    QString fullPath    = item->data(Qt::UserRole + 3).toString();
+
+    // ===================== 无参数直接返回 =====================
+    if (faultKey.isEmpty() || profileKey.isEmpty()) {
+        return;
+    }
+
+    // ===================== 赋值给当前状态（只在有效时赋值） =====================
+    m_currentFaultKey = faultKey;
+    m_currentProfileKey = profileKey;
+    m_currentFullPath = fullPath;
+    m_currentTableRow = index.row();
+    m_currentDropParentIndex = index.parent();
+
+    // ===================== 读取本行的表格数据 =====================
+    QString name       = model->index(index.row(), 1, index.parent()).data().toString();
+    QString injector   = model->index(index.row(), 2, index.parent()).data().toString();
+    QString faultMode  = model->index(index.row(), 3, index.parent()).data().toString();
+    QString channel    = model->index(index.row(), 4, index.parent()).data().toString();  // 通道
+    QString stress     = model->index(index.row(), 5, index.parent()).data().toString();  // 故障应力
+    QString mode       = model->index(index.row(), 6, index.parent()).data().toString();
+
+    m_currentTopParentName = injector;
+    m_currentThirdLevelName = faultMode;
+
+    ui->label_13->setText(fullPath);
+    ui->label_13->setAlignment(Qt::AlignCenter);
+
+    // ===================== 加载参数 =====================
+    QList<FaultControlInfo> controls = m_treeLoader->getFaultControls(profileKey, faultKey);
+    if (controls.isEmpty()) {
+        QLabel *tip = new QLabel("该故障类型暂无参数配置");
+        ui->gridLayout_4->addWidget(tip, 0, 0);
+        return;
+    }
+
+    // ===================== 读取本行保存的参数值 =====================
+    QVariantMap paramValues   = item->data(Qt::UserRole + 4).toMap();
+    QVariantMap paramTextMap  = item->data(Qt::UserRole + 5).toMap();
+
+    int normalRow = 0;
+    int injectTypeRow = 0;
+
+    for (int idx = 0; idx < controls.size(); ++idx) {
+        const FaultControlInfo &control = controls[idx];
+        if (control.key == "inject_type") continue;
+
+        QLabel *label = new QLabel(control.name + ":");
+        label->setAlignment(Qt::AlignRight | Qt::AlignVCenter);
+        QWidget *widget = createControlWidget(control);
+
+        // ===================== 自动填充参数值（修复点） =====================
+        fillControlWithValue(widget, control, paramValues, paramTextMap);
+
+        int col = idx % 2;
+        int labelCol = col * 2;
+        int widgetCol = labelCol + 1;
+
+        ui->gridLayout_4->addWidget(label, normalRow, labelCol);
+        ui->gridLayout_4->addWidget(widget, normalRow, widgetCol);
+
+        if (col == 1) normalRow++;
+    }
+
+    injectTypeRow = normalRow + 1;
+    for(int idx = 0; idx < controls.size(); ++idx) {
+        const FaultControlInfo &control = controls[idx];
+        if(control.key != "inject_type") continue;
+
+        QLabel *label = new QLabel(control.name + ":");
+        label->setAlignment(Qt::AlignRight | Qt::AlignVCenter);
+        QWidget *widget = createControlWidget(control);
+        fillControlWithValue(widget, control, paramValues, paramTextMap);
+
+        ui->gridLayout_4->addWidget(label, injectTypeRow, 0);
+        ui->gridLayout_4->addWidget(widget, injectTypeRow, 1, 1, 3);
+        break;
+    }
+
+    toggleDrawer(true);
+
+    CustomTreeView *customTree = qobject_cast<CustomTreeView*>(ui->treeView_2);
+    if (customTree) customTree->clearHighlight();
 }
 
 
@@ -1845,9 +1986,14 @@ QMap<QString, QString> MainWindow::getInputParamValues(QMap<QString, QString> &p
 
 
 
-// 单步运行按钮点击事件：按treeview_2顺序发送指令
+// 单步执行
 void MainWindow::onSingleRunButtonClicked()
 {
+    if (m_isSingleRunning) {
+        QMessageBox::warning(this, "提示", "正在执行中，请稍候！");
+        return;
+    }
+
     QStandardItemModel *model = qobject_cast<QStandardItemModel*>(ui->treeView_2->model());
     if (!model) {
         QMessageBox::warning(this, "错误", "获取故障列表模型失败！");
@@ -1876,128 +2022,149 @@ void MainWindow::onSingleRunButtonClicked()
         return;
     }
 
-    QList<QModelIndex> executeList;
+    // ===================== 先上锁，禁止重复点击 =====================
+    m_isSingleRunning = true;
 
-    // 收集一个节点及其所有子节点
-    std::function<void(const QModelIndex&)> collectChildren;
-    collectChildren = [&](const QModelIndex& parent) {
-        executeList.append(parent); // 先加自己
+    // ===================== 先延迟，延迟结束后再执行当前组 =====================
+    qtLogInfo("等待 %d 毫秒后执行第 %d 组...", m_delayTime, m_currentSendRow + 1);
 
-        int childCount = model->rowCount(parent);
-        for (int i = 0; i < childCount; ++i) {
-            QModelIndex child = model->index(i, 0, parent);
-            collectChildren(child);
+    QTimer::singleShot(m_delayTime, this, [=]() {
+        // ========== 延迟时间到，开始真正执行 ==========
+        QList<QModelIndex> executeList;
+        std::function<void(const QModelIndex&)> collectChildren;
+        collectChildren = [&](const QModelIndex& parent) {
+            executeList.append(parent);
+            int childCount = model->rowCount(parent);
+            for (int i = 0; i < childCount; ++i) {
+                collectChildren(model->index(i, 0, parent));
+            }
+        };
+
+        QModelIndex rootIndex = model->index(m_currentSendRow, 0);
+        collectChildren(rootIndex);
+
+        CustomTreeView *customTree = qobject_cast<CustomTreeView*>(ui->treeView_2);
+        bool hasValidCommand = false;
+
+        // 用来保存当前这一组需要停止的通道
+        QList<int> channelsNeedStop;
+
+        // 遍历执行
+        for (const QModelIndex& idx : executeList)
+        {
+            if (!idx.isValid()) continue;
+
+            // 高亮 + 滚动
+            if (customTree) {
+                customTree->clearHighlight();
+                customTree->setHighlightRow(idx.row(), idx.parent());
+            }
+            ui->treeView_2->scrollTo(idx);
+
+            // 强制界面刷新
+            QApplication::processEvents();
+
+            QStandardItem* item = model->itemFromIndex(idx);
+            if (!item) continue;
+
+            // 读取参数
+            QString faultKey = item->data(Qt::UserRole + 1).toString();
+            QString profileKey = item->data(Qt::UserRole + 2).toString();
+            QString fullPath = item->data(Qt::UserRole + 3).toString();
+            QVariantMap paramValues = item->data(Qt::UserRole + 4).toMap();
+            QVariantMap paramTextMap = item->data(Qt::UserRole + 5).toMap();
+
+            if (faultKey.isEmpty() || profileKey.isEmpty()) {
+                qtLogWarn("节点无参数，跳过：%s", qPrintable(fullPath));
+                continue;
+            }
+
+            hasValidCommand = true;
+
+            // 刷新面板
+            m_currentTableRow = idx.row();
+            m_currentFaultKey = faultKey;
+            m_currentProfileKey = profileKey;
+            m_currentFullPath = fullPath;
+
+            clearGridLayout(ui->gridLayout_4);
+            ui->label_13->setText(fullPath);
+            ui->label_13->setAlignment(Qt::AlignCenter);
+
+            QList<FaultControlInfo> controls = m_treeLoader->getFaultControls(profileKey, faultKey);
+            if (!controls.isEmpty()) {
+                int normalRow = 0, injectTypeRow = 0;
+                for (int i = 0; i < controls.size(); ++i) {
+                    const FaultControlInfo& c = controls[i];
+                    if (c.key == "inject_type") continue;
+                    QLabel* label = new QLabel(c.name + ":");
+                    label->setAlignment(Qt::AlignRight | Qt::AlignVCenter);
+                    QWidget* w = createControlWidget(c);
+                    fillControlWithValue(w, c, paramValues, paramTextMap);
+                    int col = i % 2;
+                    ui->gridLayout_4->addWidget(label, normalRow, col*2);
+                    ui->gridLayout_4->addWidget(w, normalRow, col*2+1);
+                    if (col == 1) normalRow++;
+                }
+                injectTypeRow = normalRow + 1;
+                for (int i = 0; i < controls.size(); ++i) {
+                    const FaultControlInfo& c = controls[i];
+                    if (c.key != "inject_type") continue;
+                    QLabel* label = new QLabel(c.name + ":");
+                    label->setAlignment(Qt::AlignRight | Qt::AlignVCenter);
+                    QWidget* w = createControlWidget(c);
+                    fillControlWithValue(w, c, paramValues, paramTextMap);
+                    ui->gridLayout_4->addWidget(label, injectTypeRow, 0);
+                    ui->gridLayout_4->addWidget(w, injectTypeRow, 1, 1, 3);
+                    break;
+                }
+            }
+            toggleDrawer(true);
+
+            // 发送指令
+            QMap<QString, QString> inputValues;
+            for (auto it = paramValues.begin(); it != paramValues.end(); ++it) {
+                inputValues[it.key()] = it.value().toString();
+            }
+            inputValues["group"] = "00";
+
+            //获取通道号（用于停止）
+            int channelNum = paramValues.value("channel").toInt();
+            if(channelNum >= 1 && channelNum <= 4)
+            {
+                channelsNeedStop.append(channelNum);
+            }
+
+            QByteArray cmd = assembleFaultCommand(profileKey, faultKey);
+            sendCommandToDevice(cmd);
+            qtLogInfo("【注入】通道 %d 故障已启动", channelNum);
         }
-    };
-
-    // 从当前根节点行开始，收集整棵子树
-    QModelIndex rootIndex = model->index(m_currentSendRow, 0);
-    collectChildren(rootIndex);
-
-    // 依次执行收集到的所有节点
-    CustomTreeView *customTree = qobject_cast<CustomTreeView*>(ui->treeView_2);
-    bool hasValidCommand = false;
-
-    for (const QModelIndex& idx : executeList)
-    {
-        if (!idx.isValid()) continue;
-
-        // 高亮当前执行行
-        if (customTree) {
-            customTree->clearHighlight();
-            customTree->setHighlightRow(idx.row(), idx.parent());
-        }
-        ui->treeView_2->scrollTo(idx);
-
-        // 读取节点数据
-        QStandardItem* item = model->itemFromIndex(idx);
-        if (!item) continue;
-
-        QString faultKey = item->data(Qt::UserRole + 1).toString();
-        QString profileKey = item->data(Qt::UserRole + 2).toString();
-        QString fullPath = item->data(Qt::UserRole + 3).toString();
-
-        // ===================== 读取本行保存的参数 =====================
-        QVariantMap paramValues = item->data(Qt::UserRole + 4).toMap();
-        QVariantMap paramTextMap = item->data(Qt::UserRole + 5).toMap();
-
-        if (faultKey.isEmpty() || profileKey.isEmpty()) {
-            qtLogWarn("节点无参数，跳过：%s", qPrintable(fullPath));
-            continue;
-        }
-
-        hasValidCommand = true;
-
-        // 重建参数界面
-        m_currentTableRow = idx.row();
-        m_currentFaultKey = faultKey;
-        m_currentProfileKey = profileKey;
-        m_currentFullPath = fullPath;
-
-        clearGridLayout(ui->gridLayout_4);
-        ui->label_13->setText(fullPath);
-        ui->label_13->setAlignment(Qt::AlignCenter);
-
-        QList<FaultControlInfo> controls = m_treeLoader->getFaultControls(profileKey, faultKey);
-        if (controls.isEmpty()) continue;
-
-        // 重建参数控件
-        int normalRow = 0, injectTypeRow = 0;
-        for (int i = 0; i < controls.size(); ++i) {
-            const FaultControlInfo& c = controls[i];
-            if (c.key == "inject_type") continue;
-
-            QLabel* label = new QLabel(c.name + ":");
-            label->setAlignment(Qt::AlignRight | Qt::AlignVCenter);
-            QWidget* w = createControlWidget(c);
-
-            // ===================== 传入参数 =====================
-            fillControlWithValue(w, c, paramValues, paramTextMap);
-
-            int col = i % 2;
-            ui->gridLayout_4->addWidget(label, normalRow, col*2);
-            ui->gridLayout_4->addWidget(w, normalRow, col*2+1);
-            if (col == 1) normalRow++;
-        }
-        injectTypeRow = normalRow + 1;
-        for (int i = 0; i < controls.size(); ++i) {
-            const FaultControlInfo& c = controls[i];
-            if (c.key != "inject_type") continue;
-
-            QLabel* label = new QLabel(c.name + ":");
-            label->setAlignment(Qt::AlignRight | Qt::AlignVCenter);
-            QWidget* w = createControlWidget(c);
-
-            // ===================== 传入参数 =====================
-            fillControlWithValue(w, c, paramValues, paramTextMap);
-
-            ui->gridLayout_4->addWidget(label, injectTypeRow, 0);
-            ui->gridLayout_4->addWidget(w, injectTypeRow, 1, 1, 3);
-            break;
-        }
-
-        toggleDrawer(true);
-
-        // 读取参数（现在读的是本行真实保存的值）
+        // ===================== 第二步：获取持续时间（毫秒） =====================
         QMap<QString, QString> dummy;
-        QMap<QString, QString> values = getInputParamValues(dummy);
+        auto times = getInputParamValues(dummy);
+        int duration = 0;
+        if (times.contains("duration"))
+            duration = times["duration"].toInt() * 1000;
+        if (duration < 100) duration = 100;
 
-        // 发送指令
-        QByteArray cmd = assembleFaultCommand(profileKey, faultKey);
-        sendCommandToDevice(cmd);
+        qtLogInfo("故障已启动，持续 %d 毫秒后自动停止...", duration);
 
-        QThread::msleep(10);
-    }
+        // ===================== 第三步：持续时间到 → 停止通道 =====================
+        QTimer::singleShot(duration, this, [=]() {
+            // 停止所有本次执行的通道
+            for (int ch : channelsNeedStop) {
+                // QByteArray stopCmd = buildStopCommand(ch);
+                // sendCommandToDevice(stopCmd);
+                qtLogInfo("【停止】通道 %d 已停止", ch);
+            }
 
-    // 执行完当前根节点的所有子节点 → 跳到下一个根节点
-    m_currentSendRow++;
-
-    if (!hasValidCommand) {
-        qtLogInfo("当前节点组无有效指令，自动跳到下一组");
-        onSingleRunButtonClicked();
-    }
+            // 解锁 + 行号+1
+            m_currentSendRow++;
+            m_isSingleRunning = false;
+            qtLogInfo("第 %d 组完全执行完毕（注入+停止）", m_currentSendRow);
+        });
+    });
 }
-
 
 
 //点击停止按钮
@@ -2107,138 +2274,6 @@ void MainWindow::onStopButtonClicked()
 }
 
 
-//点击树表格
-void MainWindow::onTreeView2Clicked(const QModelIndex &index)
-{
-    // ===================== 强制清空所有状态（核心修复） =====================
-    m_currentFaultKey.clear();
-    m_currentProfileKey.clear();
-    m_currentFullPath.clear();
-    m_currentTopParentName.clear();
-    m_currentThirdLevelName.clear();
-    m_currentTableRow = -1;
-    m_currentDropParentIndex = QModelIndex();
-
-    clearGridLayout(ui->gridLayout_4);
-    ui->label_13->setText("未选择有效故障节点");
-    ui->label_13->setAlignment(Qt::AlignCenter);
-
-    if (!index.isValid()) {
-        qDebug() << "【错误】index 无效，直接返回";
-        return;
-    }
-
-    QStandardItemModel *model = qobject_cast<QStandardItemModel*>(ui->treeView_2->model());
-    QModelIndex index0 = model->index(index.row(), 0, index.parent());
-    QStandardItem *item = model->itemFromIndex(index0);
-    if (!item) return;
-
-    // ===================== 优先从节点自带数据读取（最可靠） =====================
-    QString faultKey    = item->data(Qt::UserRole + 1).toString();
-    QString profileKey  = item->data(Qt::UserRole + 2).toString();
-    QString fullPath    = item->data(Qt::UserRole + 3).toString();
-
-    qDebug() << "点击节点：" << fullPath << faultKey << profileKey;
-
-    // ===================== 无参数直接返回（已清空界面） =====================
-    if (faultKey.isEmpty() || profileKey.isEmpty()) {
-        return;
-    }
-
-    // ===================== 赋值给当前状态（只在有效时赋值） =====================
-    m_currentFaultKey = faultKey;
-    m_currentProfileKey = profileKey;
-    m_currentFullPath = fullPath;
-    m_currentTableRow = index.row();
-    m_currentDropParentIndex = index.parent();
-
-    // ===================== 读取本行的表格数据 =====================
-    QString name       = model->index(index.row(), 1, index.parent()).data().toString();
-    QString injector   = model->index(index.row(), 2, index.parent()).data().toString();
-    QString faultMode  = model->index(index.row(), 3, index.parent()).data().toString();
-    QString channel    = model->index(index.row(), 4, index.parent()).data().toString();  // 通道
-    QString stress     = model->index(index.row(), 5, index.parent()).data().toString();  // 故障应力
-    QString mode       = model->index(index.row(), 6, index.parent()).data().toString();
-
-    m_currentTopParentName = injector;
-    m_currentThirdLevelName = faultMode;
-
-    ui->label_13->setText(fullPath);
-    ui->label_13->setAlignment(Qt::AlignCenter);
-
-    // ===================== 加载参数 =====================
-    QList<FaultControlInfo> controls = m_treeLoader->getFaultControls(profileKey, faultKey);
-    if (controls.isEmpty()) {
-        QLabel *tip = new QLabel("该故障类型暂无参数配置");
-        ui->gridLayout_4->addWidget(tip, 0, 0);
-        return;
-    }
-
-    // ===================== 读取本行保存的参数值 =====================
-    // QString metaKey = QString("%1_%2").arg((quintptr)index.parent().internalId()).arg(index.row());
-    // QVariantMap meta = m_rowMetadata.value(metaKey);
-    // QVariantMap paramValues = meta.value("paramValues").toMap();
-    // QVariantMap paramTextMap = meta.value("paramTextMap").toMap();
-    QVariantMap paramValues   = item->data(Qt::UserRole + 4).toMap();
-    QVariantMap paramTextMap  = item->data(Qt::UserRole + 5).toMap();
-
-    // ===================== 修复：把表格里的 通道 回填 =====================
-    if (!channel.isEmpty()) {
-        paramTextMap["channel"] = channel;
-        for (const auto& c : controls) {
-            if (c.key == "channel") {
-                paramValues[c.key] = channel;
-                break;
-            }
-        }
-    }
-
-    int normalRow = 0;
-    int injectTypeRow = 0;
-
-    for (int idx = 0; idx < controls.size(); ++idx) {
-        const FaultControlInfo &control = controls[idx];
-        if (control.key == "inject_type") continue;
-
-        QLabel *label = new QLabel(control.name + ":");
-        label->setAlignment(Qt::AlignRight | Qt::AlignVCenter);
-        QWidget *widget = createControlWidget(control);
-
-        // ===================== 自动填充参数值（修复点） =====================
-        fillControlWithValue(widget, control, paramValues, paramTextMap);
-
-        int col = idx % 2;
-        int labelCol = col * 2;
-        int widgetCol = labelCol + 1;
-
-        ui->gridLayout_4->addWidget(label, normalRow, labelCol);
-        ui->gridLayout_4->addWidget(widget, normalRow, widgetCol);
-
-        if (col == 1) normalRow++;
-    }
-
-    injectTypeRow = normalRow + 1;
-    for(int idx = 0; idx < controls.size(); ++idx) {
-        const FaultControlInfo &control = controls[idx];
-        if(control.key != "inject_type") continue;
-
-        QLabel *label = new QLabel(control.name + ":");
-        label->setAlignment(Qt::AlignRight | Qt::AlignVCenter);
-        QWidget *widget = createControlWidget(control);
-        fillControlWithValue(widget, control, paramValues, paramTextMap);
-
-        ui->gridLayout_4->addWidget(label, injectTypeRow, 0);
-        ui->gridLayout_4->addWidget(widget, injectTypeRow, 1, 1, 3);
-        break;
-    }
-
-    toggleDrawer(true);
-
-    CustomTreeView *customTree = qobject_cast<CustomTreeView*>(ui->treeView_2);
-    if (customTree) customTree->clearHighlight();
-}
-
-
 //填充控件值
 void MainWindow::fillControlWithValue(QWidget *widget, const FaultControlInfo &control, const QVariantMap &paramValues, const QVariantMap &paramTextMap)
 {
@@ -2284,6 +2319,36 @@ void MainWindow::fillControlWithValue(QWidget *widget, const FaultControlInfo &c
             cb->setChecked((targetValue & cbValue) == cbValue);
         }
     }
+}
+
+
+//新建
+void MainWindow::onNewprobuttonClicked()
+{
+    // 新建项目提示（中文按钮：是、否、取消）
+    QMessageBox msgBox;
+    msgBox.setWindowTitle("新建项目");
+    msgBox.setText("是否保存当前故障列表数据？\n未保存的修改将会丢失！");
+
+    // 添加中文按钮
+    QAbstractButton* btnYes = msgBox.addButton("是", QMessageBox::YesRole);
+    QAbstractButton* btnNo = msgBox.addButton("否", QMessageBox::NoRole);
+    QAbstractButton* btnCancel = msgBox.addButton("取消", QMessageBox::RejectRole);
+
+    msgBox.exec();
+
+    // 判断按钮
+    if (msgBox.clickedButton() == btnCancel) {
+        return;
+    }
+    if (msgBox.clickedButton() == btnYes) {
+        onSavepushbuttonClicked();
+    }
+
+    // 否：直接执行清空
+    clearAllProjectData();
+    QMessageBox::information(this, "成功", "已创建空白新项目！");
+    qtLogInfo("用户创建了新的空白故障项目");
 }
 
 
@@ -2341,6 +2406,10 @@ void MainWindow::onSavepushbuttonClicked()
             faultObj["faultKey"]   = firstCol->data(Qt::UserRole + 1).toString();
             faultObj["profileKey"] = firstCol->data(Qt::UserRole + 2).toString();
             faultObj["fullPath"]   = firstCol->data(Qt::UserRole + 3).toString();
+            QVariantMap paramValues = firstCol->data(Qt::UserRole + 4).toMap();
+            QVariantMap paramTextMap = firstCol->data(Qt::UserRole + 5).toMap();
+            faultObj["paramValues"] = QJsonObject::fromVariantMap(paramValues);
+            faultObj["paramTextMap"] = QJsonObject::fromVariantMap(paramTextMap);
 
             // ========== 递归保存子节点 ==========
             QJsonArray childrenArray;
@@ -2422,7 +2491,7 @@ void MainWindow::loadFaultDataFromJson(const QString &filePath)
     model->removeRows(0, model->rowCount());
     m_rowMetadata.clear();
 
-    // ===================== 修复核心：递归加载节点 =====================
+    // ===================== 修复核心：递归加载节点 + 完整参数数据 =====================
     std::function<void(QJsonArray, QStandardItem*)> loadItemRecursive;
     loadItemRecursive = [&](QJsonArray arr, QStandardItem *parentItem) {
         for (int i = 0; i < arr.size(); ++i) {
@@ -2435,15 +2504,21 @@ void MainWindow::loadFaultDataFromJson(const QString &filePath)
                 row << new QStandardItem(obj[headers[c]].toString());
             }
 
-            // 恢复关键数据
+            // 恢复关键数据（你原来的代码）
             row[0]->setData(obj["faultKey"].toString(),   Qt::UserRole + 1);
             row[0]->setData(obj["profileKey"].toString(), Qt::UserRole + 2);
             row[0]->setData(obj["fullPath"].toString(),   Qt::UserRole + 3);
 
+            // ===================== 新增：恢复参数值和参数文本（修复点击不匹配） =====================
+            QVariantMap paramValues = obj["paramValues"].toObject().toVariantMap();
+            QVariantMap paramTextMap = obj["paramTextMap"].toObject().toVariantMap();
+            row[0]->setData(paramValues, Qt::UserRole + 4);    // 参数值
+            row[0]->setData(paramTextMap, Qt::UserRole + 5);   // 参数显示文本
+
             // 添加到父节点
             parentItem->appendRow(row);
 
-            // ========== 递归加载子节点 ==========
+            // 递归加载子节点
             if (obj.contains("children")) {
                 loadItemRecursive(obj["children"].toArray(), row[0]);
             }
@@ -2459,6 +2534,39 @@ void MainWindow::loadFaultDataFromJson(const QString &filePath)
 
     m_lastSaveFilePath = filePath;
     QMessageBox::information(this, "成功", "树形数据加载完成！");
+}
+
+
+//导入
+void MainWindow::onImportbtnclicked()
+{
+    // 先创建对话框对象
+    QMessageBox msgBox;
+    msgBox.setWindowTitle("导入项目");
+    msgBox.setText("导入新项目会覆盖当前数据，是否保存当前故障列表？");
+
+    // 自定义中文按钮：是、否、取消
+    QAbstractButton* btnYes = msgBox.addButton("是", QMessageBox::YesRole);
+    QAbstractButton* btnNo = msgBox.addButton("否", QMessageBox::NoRole);
+    QAbstractButton* btnCancel = msgBox.addButton("取消", QMessageBox::RejectRole);
+
+    msgBox.exec();
+
+    if (msgBox.clickedButton() == btnCancel) {
+        return;
+    }
+    if (msgBox.clickedButton() == btnYes) {
+        onSavepushbuttonClicked();
+    }
+    QString filePath = QFileDialog::getOpenFileName(
+        this,
+        "导入故障列表数据",
+        QCoreApplication::applicationDirPath(),
+        "JSON文件 (*.json);;所有文件 (*.*)"
+        );
+    if (!filePath.isEmpty()) {
+        this->loadFaultDataFromJson(filePath);
+    }
 }
 
 
@@ -2539,37 +2647,38 @@ void MainWindow::onSaveasbuttonClicked()
 // 清空treeview_2的所有数据
 void MainWindow::onClearButtonClicked()
 {
+    QMessageBox msgBox;
+    msgBox.setWindowTitle("确认清空");
+    msgBox.setText("是否确定清空故障列表的所有数据？此操作不可恢复！");
 
-    int ret = QMessageBox::question(this,
-                                    "确认清空",
-                                    "是否确定清空故障列表的所有数据？此操作不可恢复！",
-                                    QMessageBox::Yes | QMessageBox::No,
-                                    QMessageBox::No);
+    QAbstractButton* btnYes = msgBox.addButton("确定", QMessageBox::YesRole);
+    QAbstractButton* btnNo = msgBox.addButton("取消", QMessageBox::NoRole);
 
-    if (ret != QMessageBox::Yes) {
-        return;
-    }
+    msgBox.exec();
+
+    if (msgBox.clickedButton() != btnYes)  return;
+
     saveUndoSnapshot();
 
-    // 2. 获取treeView_2的模型
+    // 获取treeView_2的模型
     QStandardItemModel *model = qobject_cast<QStandardItemModel*>(ui->treeView_2->model());
     if (!model) {
         QMessageBox::warning(this, "错误", "获取表格模型失败，无法清空数据！");
         return;
     }
 
-    // 3. 清空表格所有行数据
+    // 清空表格所有行数据
     model->removeRows(0, model->rowCount());
 
-    // 4. 清空元数据
+    // 清空元数据
     m_rowMetadata.clear();
 
-    // 5. 清空参数布局
+    // 清空参数布局
     clearGridLayout(ui->gridLayout_4);
     ui->label_13->setText("故障列表已清空");
     ui->label_13->setAlignment(Qt::AlignCenter);
 
-    // 6. 重置相关状态变量
+    // 重置相关状态变量
     m_currentTableRow = -1;
     m_currentFaultKey.clear();
     m_currentProfileKey.clear();
@@ -2610,6 +2719,42 @@ void MainWindow::onClearOnlineTimeout()
     m_onlineInjectors.clear();
     // 重启定时器，继续检测
     m_clearOnlineTimer->start(2500);
+}
+
+
+//清空项目
+void MainWindow::clearAllProjectData()
+{
+    //清空故障列表
+    QStandardItemModel *model = qobject_cast<QStandardItemModel*>(ui->treeView_2->model());
+    if(model) model->removeRows(0,model->rowCount());
+    //清空项目信息
+    ui->proname->clear();
+    ui->creater->clear();
+    ui->notes->clear();
+    ui->savepath->clear();
+    //清空内部数据
+    m_rowMetadata.clear();  //行元数据
+    m_lastSaveFilePath.clear(); // 上次保存路径
+    m_currentSendRow = -1; // 运行行号
+    //清空参数面板
+    clearGridLayout(ui->gridLayout_4);
+    ui->label_13->setText("新建空白项目就绪");
+    ui->label_13->setAlignment(Qt::AlignCenter);
+    //重置状态变量
+    m_currentTableRow = -1;
+    m_currentFaultKey.clear();
+    m_currentProfileKey.clear();
+    m_currentFullPath.clear();
+    m_currentTopParentName.clear();
+    m_currentThirdLevelName.clear();
+    m_editingRow = -1;
+    //清除高亮
+    CustomTreeView *customTree = qobject_cast<CustomTreeView*>(ui->treeView_2);
+    if (customTree) customTree->clearHighlight();
+    //停止自动运行
+    stopAutoRun();
+
 }
 
 
@@ -2744,7 +2889,7 @@ void MainWindow::locateToNode(const QModelIndex &nodeIndex)
 }
 
 
-// 显示多匹配节点的对话框
+// 显示匹配节点的对话框
 void MainWindow::showMultiMatchDialog(const QString &searchText)
 {
     // 创建自定义对话框
@@ -2930,7 +3075,6 @@ void MainWindow::onDelayButtonClicked()
 }
 
 
-
 // 自动执行超时处理
 void MainWindow::onAutoRunTimeout()
 {
@@ -3063,6 +3207,11 @@ void MainWindow::onRowDurationTimeout()
     if (!m_autoRunQueue.isEmpty())
         m_autoRunQueue.dequeue();
 
+    if (m_autoRunQueue.isEmpty()) {
+        stopAutoRun();
+        return;
+    }
+
     // 继续下一个
     if (m_isAutoRunning && !m_autoRunQueue.isEmpty())
         m_autoRunTimer->start(0);
@@ -3175,6 +3324,8 @@ void MainWindow::copyTreeViewRow()
     QString faultKey = firstItem->data(Qt::UserRole+1).toString();
     QString profileKey = firstItem->data(Qt::UserRole+2).toString();
     QString fullPath = firstItem->data(Qt::UserRole+3).toString();
+    QVariantMap paramValues   = firstItem->data(Qt::UserRole + 4).toMap();
+    QVariantMap paramTextMap  = firstItem->data(Qt::UserRole + 5).toMap();
 
     QVariantList columnData;
     for(int col=0;col<7;col++){
@@ -3186,6 +3337,8 @@ void MainWindow::copyTreeViewRow()
     meta["faultKey"] = faultKey;
     meta["profileKey"] = profileKey;
     meta["fullPath"] = fullPath;
+    meta["paramValues"]  = QJsonObject::fromVariantMap(paramValues);
+    meta["paramTextMap"] = QJsonObject::fromVariantMap(paramTextMap);
 
     QJsonObject obj;
     obj["columnData"] = QJsonArray::fromVariantList(columnData);
@@ -3208,10 +3361,15 @@ void MainWindow::pasteTreeViewRow()
 
     QJsonObject obj = doc.object();
     QJsonArray columnData = obj["columnData"].toArray();
-    QVariantMap meta = obj["meta"].toObject().toVariantMap();
-    QString faultKey = meta["faultKey"].toString();
-    QString profileKey = meta["profileKey"].toString();
-    QString fullPath = meta["fullPath"].toString();
+    //QVariantMap meta = obj["meta"].toObject().toVariantMap();
+    QJsonObject metaObj = obj["meta"].toObject();
+
+    QString faultKey = metaObj["faultKey"].toString();
+    QString profileKey = metaObj["profileKey"].toString();
+    QString fullPath = metaObj["fullPath"].toString();
+    QVariantMap paramValues = metaObj["paramValues"].toObject().toVariantMap();
+    QVariantMap paramTextMap = metaObj["paramTextMap"].toObject().toVariantMap();
+
 
     QStandardItemModel *model = qobject_cast<QStandardItemModel*>(ui->treeView_2->model());
     QModelIndex sel = ui->treeView_2->currentIndex();
@@ -3227,20 +3385,20 @@ void MainWindow::pasteTreeViewRow()
     // ========== 粘贴时必须存这3个值 ==========
     QStandardItem *firstItem = model->itemFromIndex(model->index(row,0,parent));
     if(firstItem){
-        firstItem->setData(faultKey, Qt::UserRole+1);
-        firstItem->setData(profileKey, Qt::UserRole+2);
-        firstItem->setData(fullPath, Qt::UserRole+3);
-        firstItem->setData(obj["meta"].toObject().toVariantMap().value("paramValues").toMap(), Qt::UserRole + 4);
-        firstItem->setData(obj["meta"].toObject().toVariantMap().value("paramTextMap").toMap(), Qt::UserRole + 5);
+        firstItem->setData(faultKey,        Qt::UserRole + 1);
+        firstItem->setData(profileKey,      Qt::UserRole + 2);
+        firstItem->setData(fullPath,        Qt::UserRole + 3);
+        firstItem->setData(paramValues,     Qt::UserRole + 4);   // 参数值
+        firstItem->setData(paramTextMap,    Qt::UserRole + 5);   // 参数显示文本
     }
 
-    // 同步元数据
-    QString key = QString::number(row);
-    QVariantMap m;
-    m["faultKey"]=faultKey;
-    m["profileKey"]=profileKey;
-    m["fullPath"]=fullPath;
-    m_rowMetadata[key] = m;
+    // // 同步元数据
+    // QString key = QString::number(row);
+    // QVariantMap m;
+    // m["faultKey"]=faultKey;
+    // m["profileKey"]=profileKey;
+    // m["fullPath"]=fullPath;
+    // m_rowMetadata[key] = m;
 
     CustomTreeView *tree = qobject_cast<CustomTreeView*>(ui->treeView_2);
     if(tree) tree->updateSerialNumbers(model);

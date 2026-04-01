@@ -4,6 +4,7 @@
 #include <QDataStream>
 #include <QStandardItemModel>
 #include <QModelIndex>
+#include <QTimer>
 
 // 复制QStandardItem
 QStandardItem* copyStandardItem(const QStandardItem *srcItem) {
@@ -42,6 +43,7 @@ CustomTreeView::CustomTreeView(QWidget *parent)
     , m_draggedParent(QModelIndex())
     , m_highlightRow(-1)          // 初始化高亮行号为-1（无高亮）
     , m_highlightColor(QColor(255, 255, 153, 100)) // 浅黄色半透明高亮
+
 {
     setAlternatingRowColors(true);
     setAcceptDrops(true);
@@ -592,7 +594,7 @@ void CustomTreeView::dropEvent(QDropEvent *event)
         newItem->setData(text, Qt::UserRole + 3); // fullPath
         rowItems.append(newItem);
 
-        // ✅ 关键：插入到正确行（中间/上方/下方都支持）
+        // 插入到行（中间/上方/下方）
         dstParentItem->insertRow(realTargetRow, rowItems);
 
         // 更新序号
@@ -601,6 +603,9 @@ void CustomTreeView::dropEvent(QDropEvent *event)
         // 发射信号
         emit dropFinished(text, faultKey, profileKey, realTargetRow, sourceNodeId + childFlag, parentIndex);
         emit dropCompleted();
+
+        setHighlightRow(realTargetRow, parentIndex);
+        QTimer::singleShot(10000, this, &CustomTreeView::clearHighlight);
 
         event->setDropAction(Qt::MoveAction);
         event->accept();

@@ -234,7 +234,7 @@
 									<Enum value="1" text="持续注入"/>
 								</EnumValues>
 							</Control>
-							<Control type="double" name="高电平幅度(V)" key="high_amplitude" default="3.3" min="0.0" max="10.0"/>
+							<Control type="double" name="高电平幅度(V)" key="high_amplitude" default="0" min="0.0" max="10.0"/>
 							<Control type="double" name="低电平幅度(V)" key="low_amplitude" default="0.0" min="-10.0" max="0.0"/>
 						</Controls>
 					</FaultType>
@@ -501,7 +501,7 @@
 									<Enum value="1" text="持续注入"/>
 								</EnumValues>
 							</Control>
-							<Control type="double" name="高电平幅度(V)" key="high_amplitude" default="3.3" min="0.0" max="10.0"/>
+							<Control type="double" name="高电平幅度(V)" key="high_amplitude" default="0" min="0.0" max="10.0"/>
 							<Control type="double" name="低电平幅度(V)" key="low_amplitude" default="0.0" min="-10.0" max="0.0"/>
 						</Controls>
 					</FaultType>

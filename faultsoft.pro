@@ -12,6 +12,7 @@ SOURCES += \
     dialoginstruction.cpp \
     faulttreeloader.cpp \
     ipconfig.cpp \
+    logindialog.cpp \
     main.cpp \
     mainwindow.cpp \
     qtlogger.cpp \
@@ -36,6 +37,7 @@ HEADERS += \
     elog_utils.h \
     faulttreeloader.h \
     ipconfig.h \
+    logindialog.h \
     mainwindow.h \
     qtlogger.h \
     treemodel.h \
@@ -45,6 +47,7 @@ HEADERS += \
 FORMS += \
     dialoginstruction.ui \
     ipconfig.ui \
+    logindialog.ui \
     mainwindow.ui \
     userconfig.ui
 

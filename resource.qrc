@@ -61,5 +61,8 @@
         <file>images/Icon/slope_adjust.png</file>
         <file>images/upup.png</file>
         <file>images/stop1.png</file>
+        <file>images/keyword.png</file>
+        <file>images/login.jpg</file>
+        <file>images/my.png</file>
     </qresource>
 </RCC>

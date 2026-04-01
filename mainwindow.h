@@ -174,7 +174,11 @@ private slots:
 
     void onSearchButtonClicked();//查找定位树状图设备
 
-    void onSaveasbuttonClicked();//点击另存为按钮
+    void onSaveasbuttonClicked();//另存为
+
+    void onNewprobuttonClicked();//新建
+
+    void onImportbtnclicked();//导入
 
     void onSingleRunButtonClicked();//单次运行
 
@@ -197,6 +201,8 @@ private slots:
     void onUndoButtonClicked();//撤销
 
     void saveUndoSnapshot();//保存当前treeView_2的完整数据快照到撤销栈
+
+
 
 
 private:
@@ -280,6 +286,8 @@ private:
 
     QQueue<QModelIndex> m_autoRunQueue;
 
+    bool m_isSingleRunning = false; // 防止重复点击
+
     void syncWidget7WidthToTableView(); // 同步widget_7宽度到tableView
 
     void initLogTable();// 初始化日志表格
@@ -321,6 +329,8 @@ private:
     // QString getNodePath(const QModelIndex &index);
 
     QString getTreeItemUniqueKey(const QModelIndex &idx);
+
+    void clearAllProjectData();//清空内部数据
 
 
 };
