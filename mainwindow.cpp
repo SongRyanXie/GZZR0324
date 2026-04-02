@@ -1991,7 +1991,8 @@ QMap<QString, QString> MainWindow::getInputParamValues(QMap<QString, QString> &p
 }
 
 
-// 单步执行
+//单步执行
+//单步执行（同步执行整组：根+子一起发，各自定时停）
 void MainWindow::onSingleRunButtonClicked()
 {
     if (m_isSingleRunning) {
@@ -2011,12 +2012,10 @@ void MainWindow::onSingleRunButtonClicked()
         return;
     }
 
-    // 初始化：从第0行开始
     if (m_currentSendRow == -1) {
         m_currentSendRow = 0;
     }
 
-    // 如果当前行已经超出根节点总行数 → 结束
     if (m_currentSendRow >= rowCount) {
         QMessageBox::information(this, "完成", "所有故障指令已发送完毕！");
         m_currentSendRow = -1;
@@ -2027,149 +2026,113 @@ void MainWindow::onSingleRunButtonClicked()
         return;
     }
 
-    // ===================== 先上锁，禁止重复点击 =====================
     m_isSingleRunning = true;
 
-    // ===================== 先延迟，延迟结束后再执行当前组 =====================
-    qtLogInfo("等待 %d 毫秒后执行第 %d 组...", m_delayTime, m_currentSendRow + 1);
-
-    QTimer::singleShot(m_delayTime, this, [=]() {
-        // ========== 延迟时间到，开始真正执行 ==========
-        QList<QModelIndex> executeList;
-        std::function<void(const QModelIndex&)> collectChildren;
-        collectChildren = [&](const QModelIndex& parent) {
-            executeList.append(parent);
-            int childCount = model->rowCount(parent);
-            for (int i = 0; i < childCount; ++i) {
-                collectChildren(model->index(i, 0, parent));
-            }
-        };
-
-        QModelIndex rootIndex = model->index(m_currentSendRow, 0);
-        collectChildren(rootIndex);
-
-        CustomTreeView *customTree = qobject_cast<CustomTreeView*>(ui->treeView_2);
-        bool hasValidCommand = false;
-
-        // 用来保存当前这一组需要停止的通道
-        QList<int> channelsNeedStop;
-
-        // 遍历执行
-        for (const QModelIndex& idx : executeList)
-        {
-            if (!idx.isValid()) continue;
-
-            // 高亮 + 滚动
-            if (customTree) {
-                customTree->clearHighlight();
-                customTree->setHighlightRow(idx.row(), idx.parent());
-            }
-            ui->treeView_2->scrollTo(idx);
-
-            // 强制界面刷新
-            QApplication::processEvents();
-
-            QStandardItem* item = model->itemFromIndex(idx);
-            if (!item) continue;
-
-            // 读取参数
-            QString faultKey = item->data(Qt::UserRole + 1).toString();
-            QString profileKey = item->data(Qt::UserRole + 2).toString();
-            QString fullPath = item->data(Qt::UserRole + 3).toString();
-            QVariantMap paramValues = item->data(Qt::UserRole + 4).toMap();
-            QVariantMap paramTextMap = item->data(Qt::UserRole + 5).toMap();
-
-            if (faultKey.isEmpty() || profileKey.isEmpty()) {
-                qtLogWarn("节点无参数，跳过：%s", qPrintable(fullPath));
-                continue;
-            }
-
-            hasValidCommand = true;
-
-            // 刷新面板
-            m_currentTableRow = idx.row();
-            m_currentFaultKey = faultKey;
-            m_currentProfileKey = profileKey;
-            m_currentFullPath = fullPath;
-
-            clearGridLayout(ui->gridLayout_4);
-            ui->label_13->setText(fullPath);
-            ui->label_13->setAlignment(Qt::AlignCenter);
-
-            QList<FaultControlInfo> controls = m_treeLoader->getFaultControls(profileKey, faultKey);
-            if (!controls.isEmpty()) {
-                int normalRow = 0, injectTypeRow = 0;
-                for (int i = 0; i < controls.size(); ++i) {
-                    const FaultControlInfo& c = controls[i];
-                    if (c.key == "inject_type") continue;
-                    QLabel* label = new QLabel(c.name + ":");
-                    label->setAlignment(Qt::AlignRight | Qt::AlignVCenter);
-                    QWidget* w = createControlWidget(c);
-                    fillControlWithValue(w, c, paramValues, paramTextMap);
-                    int col = i % 2;
-                    ui->gridLayout_4->addWidget(label, normalRow, col*2);
-                    ui->gridLayout_4->addWidget(w, normalRow, col*2+1);
-                    if (col == 1) normalRow++;
-                }
-                injectTypeRow = normalRow + 1;
-                for (int i = 0; i < controls.size(); ++i) {
-                    const FaultControlInfo& c = controls[i];
-                    if (c.key != "inject_type") continue;
-                    QLabel* label = new QLabel(c.name + ":");
-                    label->setAlignment(Qt::AlignRight | Qt::AlignVCenter);
-                    QWidget* w = createControlWidget(c);
-                    fillControlWithValue(w, c, paramValues, paramTextMap);
-                    ui->gridLayout_4->addWidget(label, injectTypeRow, 0);
-                    ui->gridLayout_4->addWidget(w, injectTypeRow, 1, 1, 3);
-                    break;
-                }
-            }
-            toggleDrawer(true);
-
-            // 发送指令
-            QMap<QString, QString> inputValues;
-            for (auto it = paramValues.begin(); it != paramValues.end(); ++it) {
-                inputValues[it.key()] = it.value().toString();
-            }
-            inputValues["group"] = "00";
-
-            //获取通道号（用于停止）
-            int channelNum = paramValues.value("channel").toInt();
-            if(channelNum >= 1 && channelNum <= 4)
-            {
-                channelsNeedStop.append(channelNum);
-            }
-
-            QByteArray cmd = assembleFaultCommand(profileKey, faultKey);
-            sendCommandToDevice(cmd);
-            qtLogInfo("【注入】通道 %d 故障已启动", channelNum);
+    // 收集整组所有节点
+    QList<QModelIndex> executeList;
+    std::function<void(const QModelIndex&)> collectChildren;
+    collectChildren = [&](const QModelIndex& parent) {
+        executeList.append(parent);
+        int childCount = model->rowCount(parent);
+        for (int i = 0; i < childCount; ++i) {
+            collectChildren(model->index(i, 0, parent));
         }
-        // ===================== 第二步：获取持续时间（毫秒） =====================
-        QMap<QString, QString> dummy;
-        auto times = getInputParamValues(dummy);
-        int duration = 0;
-        if (times.contains("duration"))
-            duration = times["duration"].toInt() * 1000;
-        if (duration < 100) duration = 100;
+    };
 
-        qtLogInfo("故障已启动，持续 %d 毫秒后自动停止...", duration);
+    QModelIndex rootIndex = model->index(m_currentSendRow, 0);
+    collectChildren(rootIndex);
 
-        // ===================== 第三步：持续时间到 → 停止通道 =====================
-        QTimer::singleShot(duration, this, [=]() {
-            // 停止所有本次执行的通道
-            for (int ch : channelsNeedStop) {
-                // QByteArray stopCmd = buildStopCommand(ch);
-                // sendCommandToDevice(stopCmd);
-                qtLogInfo("【停止】通道 %d 已停止", ch);
-            }
+    if (executeList.isEmpty()) {
+        m_currentSendRow++;
+        m_isSingleRunning = false;
+        return;
+    }
 
-            // 解锁 + 行号+1
-            m_currentSendRow++;
-            m_isSingleRunning = false;
-            qtLogInfo("第 %d 组完全执行完毕（注入+停止）", m_currentSendRow);
-        });
+    // 全局延时后 同步执行整组
+    qtLogInfo("单步：等待 %d ms 后执行第 %d 组（同步执行所有节点）", m_delayTime, m_currentSendRow+1);
+    QTimer::singleShot(m_delayTime, this, [=]() {
+        executeNodeWithDelay(executeList, model);
     });
 }
+
+
+
+// 同步执行一组所有节点，一起启动，各自定时停止
+void MainWindow::executeNodeWithDelay(const QList<QModelIndex>& executeList, QStandardItemModel* model)
+{
+    if (executeList.isEmpty()) {
+        m_currentSendRow++;
+        m_isSingleRunning = false;
+        return;
+    }
+
+    // ===================== 高亮整组（视觉上标记正在执行的组）=====================
+    CustomTreeView *customTree = qobject_cast<CustomTreeView*>(ui->treeView_2);
+    if (customTree) {
+        customTree->clearHighlight();
+        // 高亮根节点
+        auto rootIdx = executeList.first();
+        customTree->setHighlightRow(rootIdx.row(), rootIdx.parent());
+    }
+    ui->treeView_2->scrollTo(executeList.first());
+    QApplication::processEvents();
+
+    // ===================== 同步发送所有节点指令 =====================
+    for (const QModelIndex& idx : executeList) {
+        if (!idx.isValid()) continue;
+
+        QStandardItem* item = model->itemFromIndex(idx);
+        if (!item) continue;
+
+        QString faultKey = item->data(Qt::UserRole + 1).toString();
+        QString profileKey = item->data(Qt::UserRole + 2).toString();
+        QString fullPath = item->data(Qt::UserRole + 3).toString();
+        QVariantMap paramValues = item->data(Qt::UserRole + 4).toMap();
+
+        if (faultKey.isEmpty() || profileKey.isEmpty())
+            continue;
+
+        // 发送指令
+        QByteArray cmd = assembleFaultCommand(profileKey, faultKey);
+        sendCommandToDevice(cmd);
+        QByteArray safePath = fullPath.toUtf8();
+        qtLogInfo("已启动：%s", safePath.constData());
+        // qtLogInfo("已启动：%s", qPrintable(fullPath));
+
+        // ===================== 每个节点按自己时间停止 =====================
+        int duration = 1000;
+        if (paramValues.contains("duration"))
+            duration = paramValues["duration"].toInt() * 1000;
+        if (duration < 500) duration = 500;
+
+        QByteArray pathBytes = fullPath.toUtf8();
+        QTimer::singleShot(duration, this, [=]() {
+            qtLogInfo("已停止：%s", pathBytes.constData());
+        });
+    }
+
+    // ===================== 等组内最长时间结束后，进入下一组 =====================
+    int maxDuration = 0;
+    for (const QModelIndex& idx : executeList) {
+        QStandardItem* item = model->itemFromIndex(idx);
+        if (!item) continue;
+        QVariantMap paramValues = item->data(Qt::UserRole + 4).toMap();
+        int d = 1000;
+        if (paramValues.contains("duration"))
+            d = paramValues["duration"].toInt() * 1000;
+        if (d > maxDuration) maxDuration = d;
+    }
+
+    QTimer::singleShot(maxDuration, this, [=]() {
+        m_currentSendRow++;
+        m_isSingleRunning = false;
+        if (customTree) {
+            customTree->clearHighlight();
+        }
+    });
+}
+
+
 
 
 //点击停止按钮
@@ -2613,6 +2576,7 @@ void MainWindow::onSaveasbuttonClicked()
             faultObj["faultKey"]   = firstCol->data(Qt::UserRole + 1).toString();
             faultObj["profileKey"] = firstCol->data(Qt::UserRole + 2).toString();
             faultObj["fullPath"]   = firstCol->data(Qt::UserRole + 3).toString();
+
 
             QJsonArray childrenArray;
             saveItemRecursive(firstCol, childrenArray);

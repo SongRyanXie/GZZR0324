@@ -200,8 +200,6 @@ private slots:
 
     void onUndoButtonClicked();//撤销
 
-    void saveUndoSnapshot();//保存当前treeView_2的完整数据快照到撤销栈
-
     void onQuitClicked();//点击退出
 
 
@@ -275,7 +273,10 @@ private:
 
     bool m_isFirstRun = true;          // 是否是首次执行
 
-    QStack<QPair<QStandardItemModel*, QMap<int, QVariantMap>>> m_undoStack;
+    QStack<QPair<QStandardItemModel*, QMap<int, QVariantMap>>> m_undoStack;//快照栈
+
+    using UndoItem = std::pair<QStandardItemModel*, QPersistentModelIndex>;
+
 
     bool m_isUndoing;// 标记是否正在撤销操作（避免重复入栈）
 
@@ -332,6 +333,13 @@ private:
     QString getTreeItemUniqueKey(const QModelIndex &idx);
 
     void clearAllProjectData();//清空内部数据
+
+    //void executeNodeWithDelay(int index, const QList<QModelIndex>& executeList, QStandardItemModel* model);// 用于按顺序执行每个节点
+    void executeNodeWithDelay(const QList<QModelIndex>& executeList, QStandardItemModel* model);// 用于按顺序执行每个节点
+
+    // 撤销功能相关
+    void saveUndoSnapshot();       // 保存快照
+
 
 
 };
