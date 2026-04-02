@@ -202,6 +202,7 @@ private slots:
 
     void saveUndoSnapshot();//保存当前treeView_2的完整数据快照到撤销栈
 
+    void onQuitClicked();//点击退出
 
 
 

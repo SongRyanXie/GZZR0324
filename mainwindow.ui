@@ -3277,67 +3277,6 @@ border-width:1px;
     </item>
    </layout>
   </widget>
-  <widget class="QMenuBar" name="menubar">
-   <property name="geometry">
-    <rect>
-     <x>0</x>
-     <y>0</y>
-     <width>1283</width>
-     <height>21</height>
-    </rect>
-   </property>
-   <widget class="QMenu" name="menuReport">
-    <property name="title">
-     <string>文件(F)</string>
-    </property>
-    <addaction name="action_N"/>
-    <addaction name="action_W"/>
-    <addaction name="action_S"/>
-    <addaction name="action_A"/>
-    <addaction name="action_X"/>
-   </widget>
-   <widget class="QMenu" name="menuOperate">
-    <property name="title">
-     <string>操作(O)</string>
-    </property>
-    <addaction name="separator"/>
-    <addaction name="separator"/>
-    <addaction name="separator"/>
-    <addaction name="copy"/>
-    <addaction name="paste"/>
-    <addaction name="undo"/>
-    <addaction name="remove"/>
-   </widget>
-   <widget class="QMenu" name="menu_S">
-    <property name="title">
-     <string>设置(S)</string>
-    </property>
-    <addaction name="userconfig"/>
-    <addaction name="action_13"/>
-   </widget>
-   <widget class="QMenu" name="menu_I">
-    <property name="title">
-     <string>配置(I)</string>
-    </property>
-    <addaction name="instructconfig"/>
-    <addaction name="action_15"/>
-    <addaction name="action_16"/>
-   </widget>
-   <widget class="QMenu" name="menu_H">
-    <property name="title">
-     <string>帮助(H)</string>
-    </property>
-    <addaction name="action_C"/>
-    <addaction name="action_17"/>
-    <addaction name="action_18"/>
-    <addaction name="action_19"/>
-   </widget>
-   <addaction name="menuReport"/>
-   <addaction name="menuOperate"/>
-   <addaction name="menu_S"/>
-   <addaction name="menu_I"/>
-   <addaction name="menu_H"/>
-  </widget>
   <widget class="QDockWidget" name="dockWidget">
    <property name="minimumSize">
     <size>
@@ -5462,6 +5401,67 @@ font-size:14px
      </item>
     </layout>
    </widget>
+  </widget>
+  <widget class="QMenuBar" name="menubar">
+   <property name="geometry">
+    <rect>
+     <x>0</x>
+     <y>0</y>
+     <width>1283</width>
+     <height>21</height>
+    </rect>
+   </property>
+   <widget class="QMenu" name="menuReport">
+    <property name="title">
+     <string>文件(F)</string>
+    </property>
+    <addaction name="action_N"/>
+    <addaction name="action_W"/>
+    <addaction name="action_S"/>
+    <addaction name="action_A"/>
+    <addaction name="action_X"/>
+   </widget>
+   <widget class="QMenu" name="menuOperate">
+    <property name="title">
+     <string>操作(O)</string>
+    </property>
+    <addaction name="separator"/>
+    <addaction name="separator"/>
+    <addaction name="separator"/>
+    <addaction name="copy"/>
+    <addaction name="paste"/>
+    <addaction name="undo"/>
+    <addaction name="remove"/>
+   </widget>
+   <widget class="QMenu" name="menu_S">
+    <property name="title">
+     <string>设置(S)</string>
+    </property>
+    <addaction name="userconfig"/>
+    <addaction name="action_13"/>
+   </widget>
+   <widget class="QMenu" name="menu_I">
+    <property name="title">
+     <string>配置(I)</string>
+    </property>
+    <addaction name="instructconfig"/>
+    <addaction name="action_15"/>
+    <addaction name="action_16"/>
+   </widget>
+   <widget class="QMenu" name="menu_H">
+    <property name="title">
+     <string>帮助(H)</string>
+    </property>
+    <addaction name="action_C"/>
+    <addaction name="action_17"/>
+    <addaction name="action_18"/>
+    <addaction name="action_19"/>
+   </widget>
+   <addaction name="menuReport"/>
+   <addaction name="menuOperate"/>
+   <addaction name="menu_S"/>
+   <addaction name="menu_I"/>
+   <addaction name="menu_H"/>
   </widget>
   <action name="copy">
    <property name="icon">

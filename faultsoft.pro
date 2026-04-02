@@ -12,7 +12,7 @@ SOURCES += \
     dialoginstruction.cpp \
     faulttreeloader.cpp \
     ipconfig.cpp \
-    logindialog.cpp \
+    login.cpp \
     main.cpp \
     mainwindow.cpp \
     qtlogger.cpp \
@@ -37,7 +37,7 @@ HEADERS += \
     elog_utils.h \
     faulttreeloader.h \
     ipconfig.h \
-    logindialog.h \
+    login.h \
     mainwindow.h \
     qtlogger.h \
     treemodel.h \
@@ -47,7 +47,7 @@ HEADERS += \
 FORMS += \
     dialoginstruction.ui \
     ipconfig.ui \
-    logindialog.ui \
+    login.ui \
     mainwindow.ui \
     userconfig.ui
 
@@ -78,3 +78,5 @@ win32 {
     DEPENDPATH += $$PWD/elog
 
 }
+
+RC_ICONS = app.ico  # 图标文件名exe

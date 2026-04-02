@@ -48,7 +48,6 @@ static QStandardItem* copyStandardItem(const QStandardItem *srcItem) {
 }
 
 
-
 MainWindow::MainWindow(QWidget *parent)
     : QMainWindow(parent)
     , ui(new Ui::MainWindow)
@@ -56,6 +55,7 @@ MainWindow::MainWindow(QWidget *parent)
     , m_treeLoader(new FaultTreeLoader(this)) // 故障树加载器成员变量
 {
     ui->setupUi(this);
+    this->showMaximized();//最大化
     ui->tabWidget->setVisible(false);//隐藏右侧指令栏
 
     QStandardItemModel *treeModel = new QStandardItemModel(this);
@@ -177,12 +177,18 @@ MainWindow::MainWindow(QWidget *parent)
     connect(ui->serchbutton,&QPushButton::clicked, this, &MainWindow::onSearchButtonClicked);//点击查找树状图位置
     connect(ui->saveasbutton,&QPushButton::clicked, this, &MainWindow::onSaveasbuttonClicked); //点击另存按钮
     connect(ui->newpro,&QPushButton::clicked, this, &MainWindow::onNewprobuttonClicked); //点击新建按钮
+    connect(ui->importButton, &QPushButton::clicked, this, &MainWindow::onImportbtnclicked);//导入按钮
     connect(ui->singlerunbutton, &QPushButton::clicked, this, &MainWindow::onSingleRunButtonClicked);//单次注入
     connect(ui->delaybutton,&QPushButton::clicked, this, &MainWindow::onDelayButtonClicked);//点击延时按钮
     connect(ui->runbutton, &QPushButton::clicked, this, &MainWindow::onRunButtonClicked);//点击运行
     connect(ui->copy, &QAction::triggered, this, &MainWindow::copyTreeViewRow);//copy事件
     connect(ui->undo, &QAction::triggered, this, &MainWindow::onUndoButtonClicked);// 撤销按钮
     connect(ui->remove, &QAction::triggered, this, &MainWindow::ondeletebtnclicked); // 删除按钮
+    connect(ui->action_N, &QAction::triggered, this, &MainWindow::onNewprobuttonClicked);//点击新建qaction
+    connect(ui->action_W, &QAction::triggered, this, &MainWindow::onImportbtnclicked);//点击打开（导入）qaction
+    connect(ui->action_S, &QAction::triggered, this, &MainWindow::onSavepushbuttonClicked);//点击保存qaction
+    connect(ui->action_A, &QAction::triggered, this, &MainWindow::onSaveasbuttonClicked);//点击另存qaction
+    connect(ui->action_X, &QAction::triggered, this, &MainWindow::onQuitClicked);//点击另存qaction
 
     // Ctrl+Z 撤销快捷键
     QShortcut *undoShortcut = new QShortcut(QKeySequence("Ctrl+Z"), this);
@@ -194,7 +200,7 @@ MainWindow::MainWindow(QWidget *parent)
     QShortcut *deleteShortcut2 = new QShortcut(QKeySequence("Ctrl+D"), this);
     connect(deleteShortcut2, &QShortcut::activated, this, &MainWindow::ondeletebtnclicked);
 
-    connect(ui->importButton, &QPushButton::clicked, this, &MainWindow::onImportbtnclicked);//导入按钮
+
 
     CustomTreeView *customTree = qobject_cast<CustomTreeView*>(ui->treeView_2);
     connect(customTree, &CustomTreeView::dropCompleted, this, [this]() {
@@ -1985,7 +1991,6 @@ QMap<QString, QString> MainWindow::getInputParamValues(QMap<QString, QString> &p
 }
 
 
-
 // 单步执行
 void MainWindow::onSingleRunButtonClicked()
 {
@@ -2986,7 +2991,6 @@ void MainWindow::showMultiMatchDialog(const QString &searchText)
 }
 
 
-
 // 根据故障方式更新持续时间控件状态
 void MainWindow::updateDurationControlStatus(const QString &injectTypeText)
 {
@@ -3407,7 +3411,6 @@ void MainWindow::pasteTreeViewRow()
 }
 
 
-
 // 保存当前treeView_2的完整数据快照到撤销栈
 void MainWindow::saveUndoSnapshot()
 {
@@ -3477,7 +3480,6 @@ void MainWindow::saveUndoSnapshot()
     // m_undoStack.push(qMakePair(snapshotModel, metadataSnapshot));
     // qDebug() << "快照保存成功，当前栈大小：" << m_undoStack.count();
 }
-
 
 
 // 撤销按钮点击事件
@@ -3566,4 +3568,44 @@ void MainWindow::onUndoButtonClicked()
 
     // qtLogInfo("撤销操作成功，剩余可撤销次数：%d", m_undoStack.count());
     // QMessageBox::information(this, "成功", "已撤销上一步操作！");
+}
+
+
+//点击退出程序
+void MainWindow::onQuitClicked()
+{
+    QMessageBox msgBox(this);
+    msgBox.setWindowTitle("退出程序");
+    msgBox.setText("程序即将退出，是否保存当前故障列表项目？");
+    msgBox.setIcon(QMessageBox::Question);
+
+    QPushButton *btnSave = msgBox.addButton("保存并退出", QMessageBox::AcceptRole);
+    QPushButton *btnDontSave = msgBox.addButton("不保存", QMessageBox::RejectRole);
+    QPushButton *btnCancel = msgBox.addButton("取消", QMessageBox::RejectRole);
+    msgBox.exec();
+
+    if (msgBox.clickedButton() == btnCancel) {
+        // 取消退出
+        return;
+    }
+    else if (msgBox.clickedButton() == btnSave) {
+        // 先保存
+        onSavepushbuttonClicked();
+    }
+    else if (msgBox.clickedButton() == btnDontSave) {
+        // 不保存，直接退出
+    }
+
+    // 最后确认是否退出
+    QMessageBox::StandardButton reply = QMessageBox::question(
+        this,
+        "确认退出",
+        "确定要关闭故障注入系统吗？",
+        QMessageBox::Yes | QMessageBox::No,
+        QMessageBox::No
+        );
+
+    if (reply == QMessageBox::Yes) {
+        qApp->quit();
+    }
 }
