@@ -1,29 +1,6 @@
 #include "mainwindow.h"
 #include "ui_mainwindow.h"
 
-#include <QPropertyAnimation>
-#include <QEasingCurve>
-#include <QMessageBox>
-#include <QColor>
-#include <QStandardItemModel>
-#include <QStandardItem>
-#include <QCoreApplication>
-#include <QHeaderView>
-#include <QAbstractItemView>
-#include <QStyle>
-#include <QFileDialog>
-#include <QJsonDocument>
-#include <QJsonObject>
-#include <QJsonArray>
-#include <QFile>
-#include <QButtonGroup>
-#include <QInputDialog>
-#include <QClipboard>
-#include <QShortcut>
-#include <QQueue>
-#include <QThread>
-
-
 static QStandardItem* copyStandardItem(const QStandardItem *srcItem) {
     if (!srcItem) {
         return new QStandardItem("");
@@ -54,15 +31,21 @@ MainWindow::MainWindow(QWidget *parent)
     , isExpanded(false)  // 默认收缩状态
     , m_treeLoader(new FaultTreeLoader(this)) // 故障树加载器成员变量
 {
+
     ui->setupUi(this);
     this->showMaximized();//最大化
-    ui->tabWidget->setVisible(false);//隐藏右侧指令栏
+    //ui->tabWidget->setVisible(false);//隐藏右侧指令栏
+    ui->paramtextEdit->setReadOnly(true);
+    ui->command->setReadOnly(true);
+    ui->format->setReadOnly(true);
+    ui->infor->setReadOnly(true);
 
     QStandardItemModel *treeModel = new QStandardItemModel(this);
     QStringList headers = {"序号", "名称", "故障注入器", "故障模式", "通道", "故障应力", "故障方式"};
     treeModel->setColumnCount(7);
     treeModel->setHorizontalHeaderLabels(headers);
     ui->treeView_2->setModel(treeModel);
+    m_isUndoing = false;
 
 
     //-------------------------------------------初始化TableWidge-------------------------------------------
@@ -99,7 +82,7 @@ MainWindow::MainWindow(QWidget *parent)
     ui->dockWidget2->setTitleBarWidget(emptytitlebar2);
 
     // -----------------------------------------加载XML文件：设备树和参数------------------------------------------
-    QString xmlPath = QCoreApplication::applicationDirPath() + "/config/canshu.xml";
+    QString xmlPath = QCoreApplication::applicationDirPath() + "/config/ADWE.xml";
     ui->treeView->header()->hide();
     if (m_treeLoader->loadFaultTree(xmlPath, ui->treeView))
     {
@@ -190,6 +173,7 @@ MainWindow::MainWindow(QWidget *parent)
     connect(ui->action_A, &QAction::triggered, this, &MainWindow::onSaveasbuttonClicked);//点击另存qaction
     connect(ui->action_X, &QAction::triggered, this, &MainWindow::onQuitClicked);//点击另存qaction
 
+
     // Ctrl+Z 撤销快捷键
     QShortcut *undoShortcut = new QShortcut(QKeySequence("Ctrl+Z"), this);
     connect(undoShortcut, &QShortcut::activated, this, &MainWindow::onUndoButtonClicked);
@@ -201,14 +185,12 @@ MainWindow::MainWindow(QWidget *parent)
     connect(deleteShortcut2, &QShortcut::activated, this, &MainWindow::ondeletebtnclicked);
 
 
-
     CustomTreeView *customTree = qobject_cast<CustomTreeView*>(ui->treeView_2);
     connect(customTree, &CustomTreeView::dropCompleted, this, [this]() {
         this->toggleDrawer(true); // 强制展开抽屉
     });
 
     connect(customTree, &CustomTreeView::dropFinished, this, &MainWindow::onTreeView2Drop);// 连接拖拽
-
 
 
     // Ctrl+C 快捷键
@@ -284,7 +266,7 @@ void MainWindow::toggleDrawer(bool forceExpand)  // 已移除默认参数
 
         // 收回抽屉：x坐标和tableView一致，y坐标隐藏（只露20px）
         animation->setStartValue(ui->widget_7->pos());
-        animation->setEndValue(QPoint(tableViewLocalPos.x(), widget6LocalPos.y() + widget6Height - 20));
+        animation->setEndValue(QPoint(tableViewLocalPos.x(), widget6LocalPos.y() + widget6Height - 0));
         isExpanded = false;
         ui->pushButton_5->setIcon(QIcon(":/images/upup.png"));
     }
@@ -342,10 +324,10 @@ void MainWindow::showEvent(QShowEvent *event)
     }
 
     // tabWidget样式设置
-    if (ui->tabWidget->count() == 0) return;
-    int width = ui->tabWidget->width();
-    int tabcount = ui->tabWidget->count();
-    int tabwidth = width / tabcount;
+    // if (ui->tabWidget->count() == 0) return;
+    int width = ui->dockWidget2->width();
+
+    int tabwidth = width / 1;
 
     this->setStyleSheet(QString(
                             "QTabWidget#tabWidget QTabBar::tab{"
@@ -413,7 +395,7 @@ void MainWindow::resizeEvent(QResizeEvent *event)
         QRect widget6Rect = ui->widget_6->geometry();
         QPoint widget6GlobalPos = ui->widget_6->mapToGlobal(QPoint(0, 0));
         QPoint widget6LocalPos = this->mapFromGlobal(widget6GlobalPos);
-        int targetY = isExpanded ? (widget6LocalPos.y() + widget6Rect.height() - ui->widget_7->height()) : (widget6LocalPos.y() + widget6Rect.height() - 20);
+        int targetY = isExpanded ? (widget6LocalPos.y() + widget6Rect.height() - ui->widget_7->height()) : (widget6LocalPos.y() + widget6Rect.height() - 0);
         ui->widget_7->move(ui->widget_7->x(), targetY);
     }
 }
@@ -542,7 +524,6 @@ QWidget* MainWindow::createControlWidget(const FaultControlInfo &control)
 //点击按钮增加行
 void MainWindow::onaddbtnclicked()
 {
-    saveUndoSnapshot();//撤销快照
     QStandardItemModel *model = qobject_cast<QStandardItemModel*>(ui->treeView_2->model());
     if(!model)return;
     int rowCount = model->rowCount();
@@ -559,7 +540,6 @@ void MainWindow::onaddbtnclicked()
 //点击按钮删除行
 void MainWindow::ondeletebtnclicked()
 {
-    saveUndoSnapshot(); // 新增：删除前保存快照
     QStandardItemModel *model = qobject_cast<QStandardItemModel*>(ui->treeView_2->model());
     if(!model)return;
     QModelIndex selectedIndex = ui->treeView_2->currentIndex();
@@ -642,7 +622,7 @@ void MainWindow::onZhankai2Clicked()
 // 向上treeview_2
 void MainWindow::onUpButtonClicked()
 {
-    saveUndoSnapshot();
+
     QStandardItemModel *model = qobject_cast<QStandardItemModel*>(ui->treeView_2->model());
     if(!model) return;
     QModelIndex selectedIndex = ui->treeView_2->currentIndex();
@@ -701,7 +681,7 @@ void MainWindow::onUpButtonClicked()
 // 向下treeview_2
 void MainWindow::onDownButtonClicked()
 {
-    saveUndoSnapshot();
+
     QStandardItemModel *model = qobject_cast<QStandardItemModel*>(ui->treeView_2->model());
     if(!model) return;
     QModelIndex selectedIndex = ui->treeView_2->currentIndex();
@@ -747,7 +727,7 @@ void MainWindow::onDownButtonClicked()
 // 向左treeview_2
 void MainWindow::onLeftButtonClicked()
 {
-    saveUndoSnapshot();
+
     QStandardItemModel *model = qobject_cast<QStandardItemModel*>(ui->treeView_2->model());
     if(!model) return;
 
@@ -815,7 +795,7 @@ void MainWindow::onLeftButtonClicked()
 // 向右treeview_2
 void MainWindow::onRightButtonClicked()
 {
-    saveUndoSnapshot();
+
     QStandardItemModel *model = qobject_cast<QStandardItemModel*>(ui->treeView_2->model());
     if(!model) return;
 
@@ -1126,7 +1106,7 @@ QModelIndex MainWindow::findNodeByKeys(QStandardItemModel *model, const QModelIn
 //拖拽落下
 void MainWindow::onTreeView2Drop(const QString &fullPath, const QString &faultKey, const QString &profileKey, int row, const QString &sourceNodeId, const QModelIndex &dropParentIndex)
 {
-    saveUndoSnapshot(); // 保存拖拽前的快照
+
 
     m_currentDropParentIndex = dropParentIndex;
     // 保存当前节点信息和表格行号
@@ -1265,17 +1245,45 @@ void MainWindow::onConfirmParamBtnClicked()
     rowItems << new QStandardItem(channel);                       // 4
 
     // 故障应力
-    QString faultStress;
+    QString faultStress;//表格中文字
+    QString faultStressDetail; // 右侧参数
+    int paramIndex = 1;//从参数一开始
     QStringList exclude = {"channel", "inject_mode"};
     auto controls = m_treeLoader->getFaultControls(m_currentProfileKey, m_currentFaultKey);
+    //表格参数
     for (auto& ctrl : controls) {
         if (exclude.contains(ctrl.key)) continue;
+        QString name = ctrl.name;
         QString t = paramTextMap.value(ctrl.key, paramValues.value(ctrl.key, ""));
         if (!t.isEmpty())
-            faultStress += QString("%1：%2；").arg(ctrl.name).arg(t);
+        {
+            faultStress += QString("%1：%2；").arg(ctrl.name).arg(t);//表格
+        }
     }
     if (!faultStress.isEmpty()) faultStress.chop(1);
     rowItems << new QStandardItem(faultStress);                   // 5
+    //文本框参数
+    for(auto& ctrl : controls)
+    {
+        if(ctrl.key == "inject_mode") continue;
+        QString name = ctrl.name;
+        QString t = paramTextMap.value(ctrl.key, paramValues.value(ctrl.key,""));
+        if(!t.isEmpty())
+        {
+            QString prefix = QString("参数%1").arg(paramIndex);
+            faultStressDetail += QString("%1 _ %2 : %3\n").arg(prefix).arg(name).arg(t);
+            paramIndex++;
+        }
+    }
+
+    //参数写入文本框
+    ui->paramtextEdit->clear();
+    ui->paramtextEdit->setPlainText(faultStressDetail.trimmed());
+    QTextBlockFormat blockFormat;
+    blockFormat.setLineHeight(20,QTextBlockFormat::FixedHeight);
+    QTextCursor cursor = ui->paramtextEdit->textCursor();
+    cursor.select(QTextCursor::Document);
+    cursor.mergeBlockFormat(blockFormat);
 
     // 故障方式
     QString mode = paramTextMap.value("inject_mode", paramValues.value("inject_mode", ""));
@@ -1383,15 +1391,8 @@ void MainWindow::onConfirmParamBtnClicked()
     meta["paramTextMap"] = pt;
     m_rowMetadata[key] = meta;
 
-    // ===================== 重置状态 =====================
-    // m_currentTableRow = -1;
-    // m_currentFaultKey.clear();
-    // m_currentProfileKey.clear();
-    // m_currentFullPath.clear();
-    // m_currentTopParentName.clear();
-    // m_currentThirdLevelName.clear();
+    // 重置状态
     m_editingRow = -1;
-    // m_currentDropParentIndex = QModelIndex();
 
     // 刷新序号
     CustomTreeView *customTree = qobject_cast<CustomTreeView*>(ui->treeView_2);
@@ -1399,8 +1400,25 @@ void MainWindow::onConfirmParamBtnClicked()
         customTree->updateSerialNumbers(model);
     }
     ui->treeView_2->setCurrentIndex(model->index(targetRow, 0, parentIndex));
-    // clearGridLayout(ui->gridLayout_4);
-    // ui->label_13->setText("未选择有效故障节点");
+
+    //显示指令
+    QModelIndex currentIndex = ui->treeView_2->currentIndex();
+    updateCommandPreview(currentIndex);
+    //显示指令格式
+    showCommandFormat(m_currentProfileKey, m_currentFaultKey);
+    //提示信息
+    ui->infor->clear();
+    auto ctrlList = m_treeLoader->getFaultControls(m_currentProfileKey, m_currentFaultKey);
+    for (const auto& ctrl : ctrlList) {
+        QString key = ctrl.key;
+        if (paramValues.contains(key)) {
+            bool ok;
+            double val = paramValues[key].toDouble(&ok);
+            if (ok) {
+                generateParamCalcTip(m_currentProfileKey, key, val);
+            }
+        }
+    }
 }
 
 
@@ -1484,7 +1502,7 @@ void MainWindow::onTreeView2Clicked(const QModelIndex &index)
         label->setAlignment(Qt::AlignRight | Qt::AlignVCenter);
         QWidget *widget = createControlWidget(control);
 
-        // ===================== 自动填充参数值（修复点） =====================
+        // ===================== 自动填充参数值 =====================
         fillControlWithValue(widget, control, paramValues, paramTextMap);
 
         int col = idx % 2;
@@ -1516,6 +1534,47 @@ void MainWindow::onTreeView2Clicked(const QModelIndex &index)
 
     CustomTreeView *customTree = qobject_cast<CustomTreeView*>(ui->treeView_2);
     if (customTree) customTree->clearHighlight();
+
+    // ===================== 点击行时，自动把详细参数显示到 paramTextEdit =====================
+    QString detailText;
+    QStringList exclude = {"inject_mode"};//只隐藏故障注入方式
+    int paramIndex = 1; //参数一开始
+    for(auto& ctrl : controls)
+    {
+        if(exclude.contains(ctrl.key)) continue;
+        QString val = paramTextMap.value(ctrl.key).toString();
+        if (val.isEmpty()) {
+            val = paramValues.value(ctrl.key).toString();
+        }
+        if(!val.isEmpty())
+        {
+            QString prefix = QString("参数%1").arg(paramIndex);
+            detailText += QString("%1 _ %2 : %3\n").arg(prefix, ctrl.name, val);
+            paramIndex++;
+        }
+    }
+    ui->paramtextEdit->clear();
+    ui->paramtextEdit->setPlainText(detailText.trimmed());
+    QTextBlockFormat blockFormat;
+    blockFormat.setLineHeight(20,QTextBlockFormat::FixedHeight);
+    QTextCursor cursor = ui->paramtextEdit->textCursor();
+    cursor.select(QTextCursor::Document);
+    cursor.mergeBlockFormat(blockFormat);
+    updateCommandPreview(index); // 显示当前行指令
+    showCommandFormat(profileKey, faultKey);//显示指令格式
+
+    ui->infor->clear();
+    for (const auto& ctrl : controls) {
+        QString key = ctrl.key;
+        if (paramValues.contains(key)) {
+            bool ok;
+            double val = paramValues[key].toDouble(&ok);
+            if (ok) {
+                generateParamCalcTip(profileKey, key, val);
+            }
+        }
+    }
+
 }
 
 
@@ -1692,7 +1751,7 @@ QByteArray MainWindow::assembleFaultCommand(const QString &profileKey, const QSt
     QByteArray cmd(30, 0x00);
 
     // 2. 加载指令规则和映射表（按profileKey）
-    QString xmlPath = QCoreApplication::applicationDirPath() + "/config/canshu.xml";
+    QString xmlPath = QCoreApplication::applicationDirPath() + "/config/ADWE.xml";
     if (m_deviceCommandRules.isEmpty()) {
         m_deviceCommandRules = parseCommandRules(xmlPath);
         m_deviceMappingTables = parseMappingTables(xmlPath);
@@ -1861,7 +1920,7 @@ QByteArray MainWindow::assembleFaultCommand(const QString &profileKey, const QSt
         cmd.replace(paramByte.index, bytes.size(), bytes);
     }
 
-    // 8. 计算校验和
+    // 8. 计算校验和(Byte30)
     quint8 checkSum = 0;
     for (int i = 0; i < 29; i++) {
         checkSum += static_cast<quint8>(cmd[i]);
@@ -1992,7 +2051,6 @@ QMap<QString, QString> MainWindow::getInputParamValues(QMap<QString, QString> &p
 
 
 //单步执行
-//单步执行（同步执行整组：根+子一起发，各自定时停）
 void MainWindow::onSingleRunButtonClicked()
 {
     if (m_isSingleRunning) {
@@ -2131,7 +2189,6 @@ void MainWindow::executeNodeWithDelay(const QList<QModelIndex>& executeList, QSt
         }
     });
 }
-
 
 
 
@@ -2627,8 +2684,6 @@ void MainWindow::onClearButtonClicked()
 
     if (msgBox.clickedButton() != btnYes)  return;
 
-    saveUndoSnapshot();
-
     // 获取treeView_2的模型
     QStandardItemModel *model = qobject_cast<QStandardItemModel*>(ui->treeView_2->model());
     if (!model) {
@@ -2737,7 +2792,7 @@ void MainWindow::onRefreshBtnclicked()
         ui->treeView->setModel(oldmodel);//重新绑定避免失效
     }
     //重新加载xml
-    QString xmlPath = QCoreApplication::applicationDirPath() + "/config/canshu.xml";
+    QString xmlPath = QCoreApplication::applicationDirPath() + "/config/ADWE.xml";
     bool treeload = m_treeLoader->loadFaultTree(xmlPath,ui->treeView);
     bool profileload = m_treeLoader->loadDeviceProfiles(xmlPath);
     //重置指令规则喝映射表
@@ -3360,14 +3415,6 @@ void MainWindow::pasteTreeViewRow()
         firstItem->setData(paramTextMap,    Qt::UserRole + 5);   // 参数显示文本
     }
 
-    // // 同步元数据
-    // QString key = QString::number(row);
-    // QVariantMap m;
-    // m["faultKey"]=faultKey;
-    // m["profileKey"]=profileKey;
-    // m["fullPath"]=fullPath;
-    // m_rowMetadata[key] = m;
-
     CustomTreeView *tree = qobject_cast<CustomTreeView*>(ui->treeView_2);
     if(tree) tree->updateSerialNumbers(model);
 
@@ -3378,160 +3425,14 @@ void MainWindow::pasteTreeViewRow()
 // 保存当前treeView_2的完整数据快照到撤销栈
 void MainWindow::saveUndoSnapshot()
 {
-// 1. 增加日志，排查是否进入该函数
-    // qDebug() << "尝试保存撤销快照，m_isUndoing=" << m_isUndoing;
 
-    // if (m_isUndoing) {
-    //     qDebug() << "撤销中，跳过保存";
-    //     return;
-    // }
-
-    // QStandardItemModel *model = qobject_cast<QStandardItemModel*>(ui->treeView_2->model());
-    // if (!model) {
-    //     qDebug() << "模型为空，跳过保存"; // 新增日志
-    //     return;
-    // }
-
-    // // 深拷贝当前模型数据
-    // QStandardItemModel *snapshotModel = new QStandardItemModel(this);
-    // snapshotModel->setColumnCount(model->columnCount());
-
-    // // 遍历获取表头文本
-    // for (int col = 0; col < model->columnCount(); ++col) {
-    //     QVariant headerData = model->headerData(col, Qt::Horizontal, Qt::DisplayRole);
-    //     if (headerData.isValid()) {
-    //         snapshotModel->setHeaderData(col, Qt::Horizontal, headerData);
-    //     }
-    // }
-
-    // // 非递归拷贝所有节点（使用队列实现广度优先遍历）
-    // QQueue<QPair<QModelIndex, QStandardItem*>> nodeQueue;
-    // nodeQueue.enqueue(qMakePair(QModelIndex(), snapshotModel->invisibleRootItem()));
-
-    // while (!nodeQueue.isEmpty()) {
-    //     auto queueItem = nodeQueue.dequeue();
-    //     QModelIndex parentIndex = queueItem.first;
-    //     QStandardItem *parentItem = queueItem.second;
-
-    //     int rowCount = model->rowCount(parentIndex);
-    //     for (int row = 0; row < rowCount; ++row) {
-    //         // 拷贝当前行的所有列
-    //         QList<QStandardItem*> rowItems;
-    //         for (int col = 0; col < model->columnCount(); ++col) {
-    //             QModelIndex idx = model->index(row, col, parentIndex);
-    //             QStandardItem *srcItem = model->itemFromIndex(idx);
-    //             rowItems.append(copyStandardItem(srcItem));
-    //         }
-    //         parentItem->appendRow(rowItems);
-
-    //         // 将子节点加入队列继续处理
-    //         QModelIndex childParent = model->index(row, 0, parentIndex);
-    //         nodeQueue.enqueue(qMakePair(childParent, parentItem->child(row)));
-    //     }
-    // }
-
-    // // 保存当前元数据的拷贝
-    // QMap<int, QVariantMap> metadataSnapshot = m_rowMetadata;
-
-    // // 入栈（限制撤销栈最大容量为20）
-    // if (m_undoStack.count() >= 20) {
-    //     auto oldest = m_undoStack.takeFirst();
-    //     delete oldest.first; // 释放旧模型内存
-    // }
-    // m_undoStack.push(qMakePair(snapshotModel, metadataSnapshot));
-
-    // // 3. 入栈后打印日志，确认入栈成功
-    // m_undoStack.push(qMakePair(snapshotModel, metadataSnapshot));
-    // qDebug() << "快照保存成功，当前栈大小：" << m_undoStack.count();
 }
 
 
 // 撤销按钮点击事件
 void MainWindow::onUndoButtonClicked()
 {
-    // qDebug() << "撤销按钮点击，栈大小：" << m_undoStack.count(); // 新增日志
-    // if (m_undoStack.isEmpty()) {
-    //     QMessageBox::information(this, "提示", "已无可撤销的操作！");
-    //     return;
-    // }
 
-    // // 标记为撤销中，避免重复入栈
-    // m_isUndoing = true;
-
-    // //获取最新的快照
-    // auto snapshot = m_undoStack.pop();
-    // QStandardItemModel *snapshotModel = snapshot.first;
-    // QMap<int, QVariantMap> metadataSnapshot = snapshot.second;
-
-    // // 获取当前模型
-    // QStandardItemModel *currentModel = qobject_cast<QStandardItemModel*>(ui->treeView_2->model());
-    // if (!currentModel || !snapshotModel) {
-    //     m_isUndoing = false;
-    //     return;
-    // }
-
-    // // 清空当前模型并恢复快照数据
-    // currentModel->clear();
-    // currentModel->setColumnCount(snapshotModel->columnCount());
-
-    // // ========== 修复核心：正确获取并设置表头标签 ==========
-    // // 1. 从快照模型中提取表头标签列表
-    // QStringList headerLabels;
-    // for (int col = 0; col < snapshotModel->columnCount(); ++col) {
-    //     QStandardItem *headerItem = snapshotModel->horizontalHeaderItem(col);
-    //     if (headerItem) {
-    //         headerLabels.append(headerItem->text());
-    //     } else {
-    //         headerLabels.append(""); // 空表头补充默认值
-    //     }
-    // }
-    // // 2. 给当前模型设置恢复后的表头标签
-    // currentModel->setHorizontalHeaderLabels(headerLabels);
-
-    // // 修复：改用std::function包装递归逻辑，避免MSVC的auto推导错误
-    // using RestoreFunc = std::function<void(const QStandardItem*, QStandardItem*)>;
-    // RestoreFunc restoreModelData;
-
-    // restoreModelData = [&](const QStandardItem *srcParent, QStandardItem *dstParent) {
-    //     int rowCount = srcParent->rowCount();
-    //     for (int row = 0; row < rowCount; ++row) {
-    //         QList<QStandardItem*> rowItems;
-    //         for (int col = 0; col < srcParent->columnCount(); ++col) {
-    //             const QStandardItem *srcItem = srcParent->child(row, col);
-    //             rowItems.append(copyStandardItem(srcItem));
-    //         }
-    //         dstParent->appendRow(rowItems);
-
-    //         // 递归恢复子节点（调用包装后的函数）
-    //         restoreModelData(srcParent->child(row), dstParent->child(row));
-    //     }
-    // };
-
-    // // 调用递归函数
-    // restoreModelData(snapshotModel->invisibleRootItem(), currentModel->invisibleRootItem());
-
-    // // 恢复元数据
-    // m_rowMetadata = metadataSnapshot;
-
-    // // 刷新序号和UI
-    // CustomTreeView *customTree = qobject_cast<CustomTreeView*>(ui->treeView_2);
-    // if (customTree) {
-    //     customTree->updateSerialNumbers(currentModel);
-    //     customTree->clearHighlight();
-    // }
-
-    // // 清空参数布局
-    // clearGridLayout(ui->gridLayout_4);
-    // ui->label_13->setText("已撤销上一步操作");
-
-    // // 释放快照模型内存
-    // delete snapshotModel;
-
-    // // 重置撤销标记
-    // m_isUndoing = false;
-
-    // qtLogInfo("撤销操作成功，剩余可撤销次数：%d", m_undoStack.count());
-    // QMessageBox::information(this, "成功", "已撤销上一步操作！");
 }
 
 
@@ -3571,5 +3472,274 @@ void MainWindow::onQuitClicked()
 
     if (reply == QMessageBox::Yes) {
         qApp->quit();
+    }
+}
+
+
+void MainWindow::updateCommandPreview(const QModelIndex &index)
+{
+    if(!index.isValid())
+    {
+        ui->command->clear();
+        return;
+    }
+    QStandardItemModel *model = qobject_cast<QStandardItemModel*>(ui->treeView_2->model());
+    QStandardItem *item = model->itemFromIndex(index.siblingAtColumn(0));
+    if(!item) return;
+    QString faultkey = item->data(Qt::UserRole + 1).toString();
+    QString profilekey = item->data(Qt::UserRole + 2).toString();
+    if(faultkey.isEmpty() || profilekey.isEmpty())
+    {
+        ui->command->clear();
+        return;
+    }
+    QByteArray cmd = assembleFaultCommand(profilekey, faultkey);
+    QString cmdHex = cmd.toHex(' ').toUpper();
+    ui->command->setText(cmdHex);
+}
+
+//格式字符串
+QString generateCommandFormat(const QString &profileKey, const QString &faultKey)
+{
+    auto paramToChinese = [](const QString &key) -> QString
+    {
+        static QMap<QString, QString> map =
+            {
+                {"group", "组号"},
+                {"channel", "通道"},
+                {"resistance", "电阻值"},
+                {"high_amplitude", "高电平幅度"},
+                {"low_amplitude", "低电平幅度"},
+                {"voltage_value", "共模电压值"},
+                {"slope", "输出斜率"},
+                {"noise_type", "噪声类型"},
+                {"noise_amplitude", "噪声幅度"},
+                {"noise_Frequency", "噪声频率"},
+                {"Baud_rate", "波特率"},
+                {"delay_time", "延迟时间"},
+                {"regulation_ratio", "调节比例"},
+                {"fault_position", "故障位置"},
+                {"fault_mode", "故障模式"},
+                {"fault_index", "故障索引"},
+                {"fault_length", "故障长度"},
+                {"fault_value", "故障值"},
+                {"data_length", "数据帧长度"},
+                {"inject_type", "故障类型"}
+            };
+        return map.value(key, key);
+    };
+
+    // 层编码 → 层名称
+    auto getLayerName = [](const QString &val) -> QString {
+        if (val == "01") return "物理层";
+        if (val == "10") return "电气层";
+        if (val == "11") return "协议层";
+        return "固定" + val;
+    };
+
+    QString cmdText;
+    QString xmlPath = QCoreApplication::applicationDirPath() + "/config/ADWE.xml";
+    QFile file(xmlPath);
+
+    if (!file.open(QIODevice::ReadOnly)) return "无法打开配置文件";
+
+    QDomDocument doc;
+    doc.setContent(&file);
+    file.close();
+
+    QDomNodeList rules = doc.elementsByTagName("DeviceCommandRules");
+    for(int i = 0; i < rules.size(); i++)
+    {
+        QDomElement ruleEle = rules.item(i).toElement();
+        if(ruleEle.attribute("profileKey") != profileKey) continue;
+
+        QDomNodeList cmds = ruleEle.elementsByTagName("CommandRule");
+        for(int j = 0; j < cmds.size(); j++)
+        {
+            QDomElement cmdEle = cmds.item(j).toElement();
+            if(cmdEle.attribute("faultKey") != faultKey) continue;
+
+            QStringList parts;
+            QDomNodeList bytes = cmdEle.elementsByTagName("Byte");
+
+            for(int b = 0; b < bytes.size(); b++)
+            {
+                QDomElement byteEle = bytes.item(b).toElement();
+                int idx = byteEle.attribute("index").toInt();
+                int len = byteEle.attribute("byteLength", "1").toInt();
+                QString desc;
+
+                QDomNodeList bits = byteEle.elementsByTagName("BitSegment");
+                if(!bits.isEmpty())
+                {
+                    QStringList bitParts;
+                    QString layerCode;
+
+                    for(int k = 0; k < bits.size(); k++)
+                    {
+                        QDomElement bitEle = bits.item(k).toElement();
+                        int offset = bitEle.attribute("bitOffset").toInt();
+                        int length = bitEle.attribute("bitLength").toInt();
+                        QString p = bitEle.attribute("paramKey");
+                        QString f = bitEle.attribute("fixedValue");
+                        QString bitText;
+
+                        if (!p.isEmpty()) {
+                            bitText = paramToChinese(p);
+                        } else if (!f.isEmpty()) {
+                            // 判断是不是层编码
+                            if (offset == 1 && length == 2) {
+                                layerCode = f;
+                                bitText = getLayerName(f);
+                            } else {
+                                // 物理层 → 故障类型，其他 → 故障模式
+                                if (layerCode == "01") {
+                                    bitText = "故障类型";
+                                } else {
+                                    bitText = "故障模式";
+                                }
+                            }
+                        } else {
+                            bitText = "保留";
+                        }
+
+                        if (length == 1)
+                            bitParts << QString("%1(bit%2)").arg(bitText).arg(offset);
+                        else
+                            bitParts << QString("%1(bit%2-%3)").arg(bitText).arg(offset).arg(offset + length - 1);
+                    }
+                    desc = bitParts.join("+");
+                }
+                else if(!byteEle.attribute("fixedValue").isEmpty())
+                {
+                    desc = "固定" + byteEle.attribute("fixedValue");
+                }
+                else if(!byteEle.attribute("paramKey").isEmpty())
+                {
+                    desc = paramToChinese(byteEle.attribute("paramKey"));
+                }
+                else
+                {
+                    desc = "参数";
+                }
+
+                if (len == 1)
+                    parts << QString("%1(Byte%2)").arg(desc).arg(idx);
+                else
+                    parts << QString("%1(Byte%2~%3)").arg(desc).arg(idx).arg(idx+len-1);
+            }
+
+            parts << "校验和(Byte30)";
+            cmdText = parts.join("\n");
+            return cmdText;
+        }
+    }
+    return "无指令格式";
+}
+
+
+void MainWindow::showCommandFormat(const QString &profileKey, const QString &faultKey)
+{
+    QString cmdText = generateCommandFormat(profileKey, faultKey);
+    ui->format->setText(cmdText);
+}
+
+
+void MainWindow::generateParamCalcTip(const QString &profileKey, const QString &paramKey, double inputValue)
+{
+
+    if(profileKey == "ARINC429")
+    {
+        if(paramKey == "high_amplitude")
+        {
+            double realValue = 8192 - (inputValue * 10 / 107 * 8192);
+            ui->infor->append(QString("实际下发高幅值 = 8192 - (设置值 × 10 ÷ 107 × 8192)"));
+            ui->infor->append(QString("输入值：%1    计算结果：%2").arg(inputValue).arg(realValue, 0, 'f', 2));
+            ui->infor->append("");
+        }
+        if (paramKey == "low_amplitude") {
+            double temp = qAbs(inputValue * 10 / 107);
+            double realValue = 8192 + temp * 8192;
+            ui->infor->append(QString("实际下发低幅值 = 8192 + |设置值 × 10 ÷ 107| × 8192"));
+            ui->infor->append(QString("输入值：%1    计算结果：%2").arg(inputValue).arg(realValue, 0, 'f', 2));
+            ui->infor->append("");
+        }
+        if (paramKey == "voltage_value") {
+            double realValue = inputValue * 10 / 107 * 8192 + 3300;
+            ui->infor->append(QString("实际下发电压值 = 设置值 × 10 ÷ 107 × 8192 + 3300"));
+            ui->infor->append(QString("输入值：%1    计算结果：%2").arg(inputValue).arg(realValue, 0, 'f', 2));
+            ui->infor->append("");
+        }
+        if (paramKey == "noise_amplitude") {
+            double realValue = (inputValue * 10 / 107 * 8192) / 2;
+            ui->infor->append(QString("实际下发噪声幅值 = (设置值 × 10 ÷ 107 × 8192) ÷ 2"));
+            ui->infor->append(QString("输入值：%1    计算结果：%2").arg(inputValue).arg(realValue, 0, 'f', 2));
+            ui->infor->append("");
+        }
+        if (paramKey == "slope") {
+            QMap<int, int> slopeMap = {
+                {1, 7},    {2, 10},   {3, 13},   {4, 16},   {5, 20},
+                {6, 24},   {7, 28},   {8, 32},   {9, 36},   {10, 40},
+                {11, 44},  {12, 48},  {13, 52},  {14, 56},  {15, 60},
+                {16, 64},  {17, 68},  {18, 72},  {19, 76},  {20, 80},
+                {21, 84},  {22, 88},  {23, 92},  {24, 96},  {25, 100},
+                {26, 104}, {27, 108}, {28, 112}, {29, 116}, {30, 120},
+                {31, 240}, {32, 246}, {33, 252}, {34, 260}, {35, 270},
+                {36, 278}, {37, 286}, {38, 290}, {39, 300}, {40, 310},
+                {41, 327}, {42, 340}, {43, 353}, {44, 366}, {45, 368},
+                {46, 375}, {47, 381}, {48, 387}, {49, 392}, {50, 400}
+            };
+            int key = qRound(inputValue); // 转成整数查表
+            int realValue = slopeMap.value(key, -1); // 找不到返回-1
+            ui->infor->append(QString("实际下发斜率 = 查询内部映射表"));
+            ui->infor->append("------------------- 斜率映射表 -------------------");
+            for (auto it = slopeMap.begin(); it != slopeMap.end(); ++it) {
+                ui->infor->append(QString("key = %1\t →\t value = %2")
+                                      .arg(it.key(), 2)   // 占2位对齐
+                                      .arg(it.value()));
+            }
+            ui->infor->append(QString("输入值：%1    查表结果：%2").arg(inputValue).arg(realValue));
+            ui->infor->append("");
+        }
+    }
+    else if (profileKey == "ARINC825")
+    {
+        if (paramKey == "high_amplitude") {
+            double realValue = 8192 - (inputValue * 10 / 107 * 8192);
+            ui->infor->append(QString("实际下发高幅值 = 8192 - (设置值 × 10 ÷ 107 × 8192)"));
+            ui->infor->append(QString("输入值：%1    计算结果：%2").arg(inputValue).arg(realValue, 0, 'f', 2));
+            ui->infor->append("");
+        }
+        if (paramKey == "low_amplitude") {
+            double temp = qAbs(inputValue * 10 / 107);
+            double realValue = 8192 + temp * 8192;
+            ui->infor->append(QString("实际下发低幅值 = 8192 + |设置值 × 10 ÷ 107| × 8192"));
+            ui->infor->append(QString("输入值：%1    计算结果：%2").arg(inputValue).arg(realValue, 0, 'f', 2));
+            ui->infor->append("");
+        }
+        if (paramKey == "voltage_value") {
+            double realValue = 8192 - inputValue * 10 / 107 * 8192;
+            ui->infor->append(QString("实际下发电压值 = 8192 - 设置值 × 10 ÷ 107 × 8192"));
+            ui->infor->append(QString("输入值：%1    计算结果：%2").arg(inputValue).arg(realValue, 0, 'f', 2));
+            ui->infor->append("");
+        }
+        if (paramKey == "noise_amplitude") {
+            double realValue = inputValue * 10 / 107 * 8192;
+            ui->infor->append(QString("实际下发噪声幅值 = 设置值 × 10 ÷ 107 × 8192"));
+            ui->infor->append(QString("输入值：%1    计算结果：%2").arg(inputValue).arg(realValue, 0, 'f', 2));
+            ui->infor->append("");
+        }
+        if (paramKey == "fault_position") {
+            double realValue = inputValue + 1;
+            ui->infor->append(QString("实际下发故障位置 = 设置值 + 1"));
+            ui->infor->append(QString("输入值：%1    计算结果：%2").arg(inputValue).arg(realValue, 0, 'f', 0));
+        }
+    }
+    else if (profileKey == "ARINC664")
+    {
+        if (paramKey == "fault_position") {
+            double realValue = inputValue;
+            ui->infor->append(QString("实际下发故障位置：%1").arg(inputValue));
+        }
     }
 }

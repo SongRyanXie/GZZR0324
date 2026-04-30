@@ -16,8 +16,11 @@
 #include "udpworker.h"
 
 #include <QGridLayout>
+#include <QVBoxLayout>
 #include <QDragEnterEvent>
 #include <QMimeData>
+#include <QDropEvent>
+#include <QDragMoveEvent>
 #include <QMouseEvent>
 #include <QDir>
 #include <QPropertyAnimation>
@@ -27,16 +30,12 @@
 #include <QComboBox>
 #include <QLabel>
 #include <QStandardItemModel>
+#include <QStandardItem>
 #include <QStyleFactory>
-#include <QVBoxLayout>
 #include <QPoint>
 #include <QRect>
 #include <QMessageBox>
 #include <QStyledItemDelegate>
-#include <QDragEnterEvent>
-#include <QMimeData>
-#include <QDropEvent>
-#include <QDragMoveEvent>
 #include <QPainter>
 #include <QBrush>
 #include <QAbstractItemView>
@@ -51,6 +50,18 @@
 #include <QCheckBox>
 #include <QStack>
 #include <QQueue>
+#include <QThread>
+#include <QHeaderView>
+#include <QStyle>
+#include <QFileDialog>
+#include <QJsonDocument>
+#include <QJsonObject>
+#include <QJsonArray>
+#include <QButtonGroup>
+#include <QInputDialog>
+#include <QClipboard>
+#include <QShortcut>
+#include <QDomDocument>
 
 struct BitSegmentInfo {
     int byteIndex = 0;      // 字节索引（0基）
@@ -273,12 +284,12 @@ private:
 
     bool m_isFirstRun = true;          // 是否是首次执行
 
-    QStack<QPair<QStandardItemModel*, QMap<int, QVariantMap>>> m_undoStack;//快照栈
+    QStack<QPair<QStandardItemModel*, QVariantMap>> m_undoStack; // 撤销栈
+
+    bool m_isUndoing = false;// 记录是否正在执行撤销
 
     using UndoItem = std::pair<QStandardItemModel*, QPersistentModelIndex>;
 
-
-    bool m_isUndoing;// 标记是否正在撤销操作（避免重复入栈）
 
     int m_lastDeletedRow; // 单次删除的行缓存（用于撤销）
 
@@ -322,25 +333,19 @@ private:
 
     int getAbsoluteRow(const QModelIndex &index);
 
-    // QString findMetaKeyByDisplayText(const QString &displayText);
-
-    // QString generateMetaKeyFromIndex(const QModelIndex &index);
-
-    // QString findMetaKeyByNodePath(const QString &nodePath);
-
-    // QString getNodePath(const QModelIndex &index);
-
     QString getTreeItemUniqueKey(const QModelIndex &idx);
 
     void clearAllProjectData();//清空内部数据
 
-    //void executeNodeWithDelay(int index, const QList<QModelIndex>& executeList, QStandardItemModel* model);// 用于按顺序执行每个节点
     void executeNodeWithDelay(const QList<QModelIndex>& executeList, QStandardItemModel* model);// 用于按顺序执行每个节点
 
-    // 撤销功能相关
     void saveUndoSnapshot();       // 保存快照
 
+    void updateCommandPreview(const QModelIndex &index);//显示指令
 
+    void showCommandFormat(const QString &profileKey, const QString &faultKey);//指令格式
+
+    void generateParamCalcTip(const QString &profileKey, const QString &paramKey, double inputValue);// 生成参数计算提示
 
 };
 

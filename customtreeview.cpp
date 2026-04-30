@@ -5,6 +5,7 @@
 #include <QStandardItemModel>
 #include <QModelIndex>
 #include <QTimer>
+#include <QStyledItemDelegate>
 
 // 复制QStandardItem
 QStandardItem* copyStandardItem(const QStandardItem *srcItem) {
@@ -55,11 +56,13 @@ CustomTreeView::CustomTreeView(QWidget *parent)
     setSelectionBehavior(QAbstractItemView::SelectRows);
 
     QHeaderView *header = this->header();
-    header->setSectionResizeMode(QHeaderView::Stretch);
+    // header->setSectionResizeMode(QHeaderView::Stretch);
     header->setSectionResizeMode(QHeaderView::ResizeToContents);
+    header->setDefaultAlignment(Qt::AlignCenter);
 
     setDragDropMode(QAbstractItemView::InternalMove);
     setIndentation(20);
+    this->setItemDelegate(new CenterAlignDelegate(this));
 }
 
 // 更新层级内序号

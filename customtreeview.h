@@ -17,7 +17,7 @@
 #include <QDragLeaveEvent>
 #include <QPaintEvent>
 #include <QResizeEvent>
-
+#include <QStyledItemDelegate>
 const QString CUSTOM_MIME_TYPE = "application/x-fault-tree-item";
 const QString INTERNAL_DRAG_FLAG = "application/x-internal-drag-flag";
 
@@ -29,7 +29,19 @@ enum DropIndicatorType {
     InsertAsChild
 };
 
+class CenterAlignDelegate : public QStyledItemDelegate
+{
+public:
+    using QStyledItemDelegate::QStyledItemDelegate;
 
+    void paint(QPainter *painter, const QStyleOptionViewItem &option,
+               const QModelIndex &index) const override
+    {
+        QStyleOptionViewItem opt = option;
+        opt.displayAlignment = Qt::AlignCenter;  // 设置居中对齐
+        QStyledItemDelegate::paint(painter, opt, index);
+    }
+};
 
 class CustomTreeView : public QTreeView
 {

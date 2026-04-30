@@ -139,7 +139,7 @@ void FaultTreeLoader::parseTreeNode(QXmlStreamReader &xmlReader, QStandardItem *
             item->setData(iconState2, Qt::UserRole + 2);
             item->setData(iconState3, Qt::UserRole + 3);
 
-            // ========== 核心修复：继承父节点的profile ==========
+            // ========== 继承父节点的profile ==========
             QString currentProfile = xmlReader.attributes().value("profile").toString();
             // 如果当前节点有profile，用自己的；否则继承父节点的
             if(currentProfile.isEmpty()) {

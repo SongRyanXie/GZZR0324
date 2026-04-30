@@ -9,7 +9,10 @@
 				  icon_state2=":/images/Icon/greenpoint.png"
 				  icon_state3=":/images/Icon/redpoint.png"
 				  expanded="true"
-				  profile="ARINC825">
+				  profile="ARINC825"
+			      ip="192.168.0.10"
+				  port="8888"
+				  checktime="2026/04/02 17:27:31">
 			<TreeNode text="物理层" expanded="true">
 				<TreeNode text="断路" icon=":/images/Icon/open_circuit.png" faultKey="open_circuit"/>
 				<TreeNode text="短路" icon=":/images/Icon/short_circuit.png" faultKey="short_circuit"/>
@@ -20,8 +23,8 @@
 				<TreeNode text="幅度调节" icon=":/images/Icon/amplitude.png" faultKey="amplitude_adjust"/>
 				<TreeNode text="共模电压调节" icon=":/images/Icon/common_mode_voltage.png" faultKey="common_mode_voltage"/>
 				<TreeNode text="噪声叠加" icon=":/images/Icon/noise_superposition.png" faultKey="noise_superposition"/>
-				<TreeNode text="斜率调节" icon=":/images/Icon/slope_adjust.png" faultKey="slope_adjust"/>
-				<TreeNode text="信号延迟" icon=":/images/Icon/signal_delay.png" faultKey="signal_delay"/>
+				<!--<TreeNode text="斜率调节" icon=":/images/Icon/slope_adjust.png" faultKey="slope_adjust"/>
+				<TreeNode text="信号延迟" icon=":/images/Icon/signal_delay.png" faultKey="signal_delay"/>-->
 			</TreeNode>
 			<TreeNode text="协议层" expanded="true">
 				<TreeNode text="数据字替换" icon=":/images/Icon/data_word_replace.png" faultKey="data_word_replace"/>
@@ -29,13 +32,16 @@
 		</TreeNode>
 
 		<!-- 2号设备：profile="ARINC429" -->
-		<TreeNode text="ARINC429总线故障注入器"
+		<!--<TreeNode text="ARINC429总线故障注入器"
 				  icon=":/images/Icon/blackpoint.png"
 				  icon_state1=":/images/Icon/blackpoint.png"
 				  icon_state2=":/images/Icon/greenpoint.png"
 				  icon_state3=":/images/Icon/redpoint.png"
 				  expanded="true"
-				  profile="ARINC429">
+				  profile="ARINC429"
+				  ip="192.168.0.20"
+				  port="8888"
+			      checktime="2026/04/02 17:27:31">
 			<TreeNode text="物理层" expanded="true">
 				<TreeNode text="断路" icon=":/images/Icon/open_circuit.png" faultKey="open_circuit"/>
 				<TreeNode text="短路" icon=":/images/Icon/short_circuit.png" faultKey="short_circuit"/>
@@ -53,16 +59,19 @@
 			<TreeNode text="协议层" expanded="true">
 				<TreeNode text="数据字替换" icon=":/images/Icon/data_word_replace.png" faultKey="data_word_replace"/>
 			</TreeNode>
-		</TreeNode>
+		</TreeNode>-->
 
 		<!-- 3号设备：profile="TTP" -->
-		<TreeNode text="TTP总线故障注入器"
+		<!--<TreeNode text="TTP总线故障注入器"
 				  icon=":/images/Icon/blackpoint.png"
 				  icon_state1=":/images/Icon/blackpoint.png"
 				  icon_state2=":/images/Icon/greenpoint.png"
 				  icon_state3=":/images/Icon/redpoint.png"
 				  expanded="true"
-				  profile="TTP">
+				  profile="TTP"
+				  ip="192.168.0.30"
+				  port="8888"
+			      checktime="2026/04/02 17:27:31">
 			<TreeNode text="物理层" expanded="true">
 				<TreeNode text="断路" icon=":/images/Icon/open_circuit.png" faultKey="open_circuit"/>
 				<TreeNode text="短路" icon=":/images/Icon/short_circuit.png" faultKey="short_circuit"/>
@@ -75,7 +84,7 @@
 				<TreeNode text="信号延迟" icon=":/images/Icon/signal_delay.png" faultKey="signal_delay"/>
 				<TreeNode text="速率调节" icon=":/images/Icon/rate_regulation.png" faultKey="rate_regulation"/>
 			</TreeNode>
-		</TreeNode>
+		</TreeNode>-->
 
 		<!-- 4号设备：profile="ARINC664" -->
 		<TreeNode text="ARINC664总线故障注入器"
@@ -84,19 +93,22 @@
 			  icon_state2=":/images/Icon/greenpoint.png"
 			  icon_state3=":/images/Icon/redpoint.png"
 			  expanded="true"
-			  profile="ARINC664">
+			  profile="ARINC664"
+			  ip="192.168.0.40"
+			  port="8888"
+			  checktime="2026/04/02 17:27:31">
 			<TreeNode text="物理层" expanded="true">
 				<TreeNode text="断路" icon=":/images/Icon/open_circuit.png" faultKey="open_circuit"/>
 				<TreeNode text="短路" icon=":/images/Icon/short_circuit.png" faultKey="short_circuit"/>
 			</TreeNode>
-			<TreeNode text="电气层" expanded="true">
+			<!--<TreeNode text="电气层" expanded="true">
 				<TreeNode text="幅度调节" icon=":/images/Icon/amplitude.png" faultKey="amplitude_adjust"/>
 				<TreeNode text="共模电压调节" icon=":/images/Icon/common_mode_voltage.png" faultKey="common_mode_voltage"/>
 				<TreeNode text="噪声叠加" icon=":/images/Icon/noise_superposition.png" faultKey="noise_superposition"/>
 				<TreeNode text="斜率调节" icon=":/images/Icon/slope_adjust.png" faultKey="slope_adjust"/>
 				<TreeNode text="信号延迟" icon=":/images/Icon/signal_delay.png" faultKey="signal_delay"/>
 				<TreeNode text="速率调节" icon=":/images/Icon/rate_regulation.png" faultKey="rate_regulation"/>
-			</TreeNode>
+			</TreeNode>-->
 			<TreeNode text="协议层" expanded="true">
 				<TreeNode text="数据字替换" icon=":/images/Icon/data_word_replace.png" faultKey="data_word_replace"/>
 			</TreeNode>
@@ -346,13 +358,25 @@
 								</EnumValues>
 							</Control>
 							<Control type="int" name="波特率(bit/s)" key="Baud_rate" default="0" min="0" max="1000000"/>
-							<Control type="enum" name="故障位置" key="fault_position" default="0">
+							<Control type="enum" name="CRC校验" key="crc" default="0">
 								<EnumValues>
-									<Enum value="0" text="Lable"/>
-									<Enum value="1" text="SDI"/>
-									<Enum value="2" text="Data"/>
-									<Enum value="3" text="SSM"/>
-									<Enum value="4" text="Parity"/>
+									<Enum value="0" text="不校验"/>
+									<Enum value="1" text="校验"/>
+								</EnumValues>
+							</Control>
+							<Control type="enum" name="故障位置" key="fault_position" default="0"><!--实际数值是加一-->
+								<EnumValues>
+									<Enum value="00" text="SOF"/>
+									<Enum value="01" text="ID"/>
+									<Enum value="02" text="RTR"/>
+									<Enum value="03" text="IDE"/>
+									<Enum value="04" text="r"/>
+									<Enum value="05" text="DLC"/>
+									<Enum value="06" text="CRC"/>
+									<Enum value="07" text="DEL1"/>
+									<Enum value="08" text="ACK"/>
+									<Enum value="09" text="DEL2"/>
+									<Enum value="10" text="EOF"/>
 								</EnumValues>
 							</Control>
 							<Control type="enum" name="故障模式" key="fault_mode" default="0">
@@ -662,6 +686,116 @@
 				</FaultTypes>
 			</FaultConfig>
 		</DeviceProfile>
+
+		<!-- 4号设备：profileKey="ARINC664" -->
+		<DeviceProfile name="ARINC664总线故障注入器" profileKey="ARINC664">
+			<FaultConfig>
+				<FaultTypes>
+					<!-- 断路-->
+					<FaultType name="断路" key="open_circuit">
+						<Controls>
+							<Control type="enum" name="通道选择" key="channel" default="0">
+								<EnumValues>
+									<Enum value="0" text="通道1"/>
+									<Enum value="1" text="通道2"/>
+								</EnumValues>
+							</Control>
+							<Control type="double" name="持续时间(s)" key="duration" default="0.0" min="0.0" max="100000.0"/>
+							<Control type="enum" name="故障注入方式" key="inject_mode" default="0">
+								<EnumValues>
+									<Enum value="0" text="定值注入"/>
+									<Enum value="1" text="持续注入"/>
+								</EnumValues>
+							</Control>
+							<Control type="checkbox" name="故障注入类型" key="inject_type" >
+								<CheckboxValues>
+									<Checkbox value="0" text="TX+与TX-断路" checked="false"/>
+									<Checkbox value="1" text="RX+与RX-断路" checked="false"/>
+								</CheckboxValues>
+							</Control>
+						</Controls>
+					</FaultType>
+
+					<!-- 短路 -->
+					<FaultType name="短路" key="short_circuit">
+						<Controls>
+							<Control type="enum" name="通道选择" key="channel" default="0">
+								<EnumValues>
+									<Enum value="0" text="通道1"/>
+									<Enum value="1" text="通道2"/>
+								</EnumValues>
+							</Control>
+							<Control type="double" name="持续时间(s)" key="duration" default="0.0" min="0.0" max="100000.0"/>
+							<Control type="enum" name="故障注入方式" key="inject_mode" default="0">
+								<EnumValues>
+									<Enum value="0" text="定值注入"/>
+									<Enum value="1" text="持续注入"/>
+								</EnumValues>
+							</Control>
+							<Control type="checkbox" name="故障注入类型" key="inject_type" >
+								<CheckboxValues>
+									<Checkbox value="0" text="TX+与TX-同时对GND短路" checked="false"/>
+									<Checkbox value="1" text="RX+与RX-同时对GND短路" checked="false"/>
+								</CheckboxValues>
+							</Control>
+						</Controls>
+					</FaultType>
+					
+					<!-- 数据字替换 -->
+					<FaultType name="数据字替换" key="data_word_replace">
+						<Controls>
+							<Control type="enum" name="通道选择" key="channel" default="0">
+								<EnumValues>
+									<Enum value="0" text="通道1"/>
+									<Enum value="1" text="通道2"/>
+								</EnumValues>
+							</Control>
+							<Control type="double" name="持续时间(s)" key="duration" default="0.0" min="0.0" max="100000.0"/>
+							<Control type="enum" name="故障注入方式" key="inject_mode" default="0">
+								<EnumValues>
+									<Enum value="0" text="定值注入"/>
+									<Enum value="1" text="持续注入"/>
+								</EnumValues>
+							</Control>
+							<!--<Control type="int" name="波特率(bit/s)" key="Baud_rate" default="0" min="0" max="1000000"/>-->
+							<Control type="enum" name="故障位置" key="fault_position" default="0">
+								<EnumValues>
+									<Enum value="11" text="Ⅵ错误"/>
+									<Enum value="40" text="SN错误"/>
+									<Enum value="12" text="源MAC错误"/>
+									<Enum value="16" text="源IP错误"/>
+									<Enum value="17" text="目的IP错误"/>
+									<Enum value="18" text="源UDP端口错误"/>
+									<Enum value="19" text="目的UDP端口错误"/>
+									<Enum value="41" text="EDE MSN错误"/>
+									<Enum value="42" text="EDE STS错误"/>
+									<Enum value="43" text="EDE CRC_X错误"/>
+									<Enum value="44" text="EDE CRC_Y错误"/>
+									<Enum value="04" text="CRC错误"/>
+									<Enum value="20" text="帧长错误"/>
+									
+								</EnumValues>
+							</Control>
+							<!--<Control type="enum" name="故障模式" key="fault_mode" default="0">
+								<EnumValues>
+									<Enum value="0" text="翻转"/>
+									<Enum value="1" text="固高"/>
+									<Enum value="2" text="固低"/>
+									<Enum value="3" text="替换"/>
+									<Enum value="4" text="插入"/>
+									<Enum value="5" text="删除"/>
+								</EnumValues>
+							</Control>
+							<Control type="int" name="故障索引(bit)" key="fault_index" default="0" min="0" max="20"/>
+							<Control type="int" name="故障长度" key="fault_length" default="0" min="0" max="255"/>
+							<Control type="int" name="故障值" key="fault_value" default="0" min="0" max="255"/>
+							<Control type="int" name="数据帧长度" key="data_length" default="0" min="0" max="65535"/>-->
+						</Controls>
+					</FaultType>
+				</FaultTypes>
+			</FaultConfig>
+		</DeviceProfile>
+
 	</DeviceProfiles>
 
 	<!-- 3. 下发指令规则 -->
@@ -1016,7 +1150,7 @@
 				<Byte index="26" fixedValue="00" byteLength="4"/>
 			</CommandRule>
 
-			<!-- ===================== 电气层-幅度调节故障（ARINC825） ===================== -->
+			<!-- ===================== 电气层-幅度调节故障 ===================== -->
 			<CommandRule faultKey="amplitude_adjust">
 				<Byte index="1" paramKey="group" fixedValue="" bitLength="8"/>
 				<Byte index="2">
@@ -1036,7 +1170,7 @@
 				<Byte index="26" fixedValue="00" byteLength="4"/>
 			</CommandRule>
 
-			<!-- ===================== 电气层-共模电压故障（ARINC825） ===================== -->
+			<!-- ===================== 电气层-共模电压故障 ===================== -->
 			<CommandRule faultKey="common_mode_voltage">
 				<Byte index="1" paramKey="group" fixedValue="" bitLength="8"/>
 				<Byte index="2">
@@ -1053,7 +1187,7 @@
 				<Byte index="26" fixedValue="00" byteLength="4"/>
 			</CommandRule>
 
-			<!-- ===================== 电气层-斜率故障（ARINC825） ===================== -->
+			<!-- ===================== 电气层-斜率故障 ===================== -->
 			<CommandRule faultKey="slope_adjust">
 				<Byte index="1" paramKey="group" fixedValue="" bitLength="8"/>
 				<Byte index="2">
@@ -1070,7 +1204,7 @@
 				<Byte index="26" fixedValue="00" byteLength="4"/>
 			</CommandRule>
 			
-			<!-- ===================== 电气层-噪声叠加故障（ARINC825） ===================== -->
+			<!-- ===================== 电气层-噪声叠加故障 ===================== -->
 			<CommandRule faultKey="noise_superposition">
 				<Byte index="1" paramKey="group" fixedValue="" bitLength="8"/>
 				<Byte index="2">
@@ -1091,7 +1225,7 @@
 				<Byte index="26" fixedValue="00" byteLength="4"/>
 			</CommandRule>
 
-			<!-- ===================== 协议层-信号延迟故障（ARINC429） ===================== -->
+			<!-- ===================== 协议层-信号延迟故障===================== -->
 			<CommandRule faultKey="signal_delay">
 				<Byte index="1" paramKey="group" fixedValue="" bitLength="8"/>
 				<Byte index="2">
@@ -1110,7 +1244,7 @@
 				<Byte index="26" fixedValue="00" byteLength="4"/>
 			</CommandRule>
 
-			<!-- ===================== 协议层-数据字替换故障（ARINC825） ===================== -->
+			<!-- ===================== 协议层-数据字替换故障 ===================== -->
 			<CommandRule faultKey="data_word_replace">
 				<Byte index="1" paramKey="group" fixedValue="" bitLength="8"/>
 				<Byte index="2">
@@ -1122,7 +1256,13 @@
 				<!-- 字节3-5：波特率（4字节） -->
 				<Byte index="3" paramKey="Baud_rate" byteLength="3" endian="big"/>
 				<!-- 字节6：故障位置 -->
-				<Byte index="6" paramKey="fault_position"/><!-- 实际值是输入值加1 -->
+				<Byte index="6" ><!-- 实际值是输入值加1 -->
+					<!-- 故障位置：字节8的0位 -->
+					<BitSegment bitOffset="0" bitLength="1" paramKey="crc"/>
+					<!-- 故障位置：字节8的1-7位 -->
+					<BitSegment bitOffset="1" bitLength="7" paramKey="fault_position"/>
+				</Byte>
+				
 				<!-- 字节7：故障索引 -->
 				<Byte index="7" paramKey="fault_index"/>
 				<!-- 字节8：故障模式（2位）、故障长度（6位） -->
@@ -1142,7 +1282,7 @@
 				<Byte index="22" paramKey="fault_value" byteLength="8" endian="big"/>
 			</CommandRule>
 
-			<!-- ===================== 协议层-速率调节故障（ARINC825） ===================== -->
+			<!-- ===================== 协议层-速率调节故障 ===================== -->
 			<CommandRule faultKey="rate_regulation">
 				<Byte index="1" paramKey="group" fixedValue="" bitLength="8"/>
 				<Byte index="2">
@@ -1161,7 +1301,7 @@
 				<Byte index="26" fixedValue="00" byteLength="4"/>
 			</CommandRule>
 
-			<!-- ===================== 其他故障（ARINC825默认） ===================== -->
+			<!-- ===================== 其他故障 ===================== -->
 			<CommandRule faultKey="default">
 				<Byte index="1" paramKey="group" fixedValue="" bitLength="8"/>
 				<Byte index="2">
@@ -1219,7 +1359,67 @@
 				</MappingTable>
 			</MappingTables>
 		</DeviceCommandRules>
-	
+
+		<!-- ===================== ARINC664指令规则 ===================== -->
+		
+		<DeviceCommandRules profileKey="ARINC664">
+			
+			<!-- ===================== 物理层-断路故障 ===================== -->
+			<CommandRule faultKey="open_circuit">
+				<!-- 字节1：（00=1通道，01=2通道） -->
+				<Byte index="1" paramKey="channel" byteLength="1"/>
+				<!-- 字节2：物理层01 -->
+				<Byte index="2" fixedValue="01"/>
+				<!-- 字节3-4：2字节，映射断路属性 -->
+				<Byte index="3" byteLength="2" paramKey="inject_type" mapKey="phy_open_attr_664"/>
+				<!-- 字节5-25：20字节固定00 -->
+				<Byte index="5" byteLength="20" fixedValue="00"/>
+				<!-- 字节26-29：备用（默认0）4字节 -->
+				<Byte index="26" fixedValue="00" byteLength="4"/>
+			</CommandRule>
+
+			<!-- ===================== 物理层-短路故障 ===================== -->
+			<CommandRule faultKey="short_circuit">
+				<!-- 字节1：（00=1通道，01=2通道） -->
+				<Byte index="1" paramKey="channel" byteLength="1"/>
+				<Byte index="2" fixedValue="01"/>
+				<!-- 字节3-4：2字节，映射短路属性 -->
+				<Byte index="3" byteLength="2" paramKey="inject_type" mapKey="phy_short_attr_664"/>
+				<!-- 字节5-25：20字节固定00 -->
+				<Byte index="5" byteLength="20" fixedValue="00"/>
+				<!-- 字节26-29：备用（默认0）4字节 -->
+				<Byte index="26" fixedValue="00" byteLength="4"/>
+			</CommandRule>
+
+			<!-- ===================== 协议层-数据字替换故障 ===================== -->
+			<CommandRule faultKey="data_word_replace">
+				<Byte index="1" paramKey="channel" byteLength="1"/>
+				<Byte index="2" fixedValue="11"/>
+				<!-- 字节3：仅电气层有效 -->
+				<Byte index="3" byteLength="1" paramKey="fault_position"/>
+				<!-- 字节4-25：22字节固定00 -->
+				<Byte index="4" byteLength="22" fixedValue="00"/>
+				<!-- 字节26-29：备用（默认0）4字节 -->
+				<Byte index="26" fixedValue="00" byteLength="4"/>
+			</CommandRule>
+
+			<!-- ===================== ARINC664故障属性映射表 ===================== -->
+			<MappingTables>
+				<!-- 物理层-断路故障属性映射 -->
+				<MappingTable key="phy_open_attr_664">
+					<Item paramValue="0" cmdValue="0000000000000011"/><!-- TX+与TX-断路 -->
+					<Item paramValue="1" cmdValue="0000000000001100"/><!-- RX+与RX-断路 -->
+					
+				</MappingTable>
+
+				<!-- 物理层-短路故障属性映射 -->
+				<MappingTable key="phy_short_attr_664">
+					<Item paramValue="0" cmdValue="0000000000010011"/><!-- TX+与TX-同时对GND短路 -->
+					<Item paramValue="1" cmdValue="0000000000011100"/><!-- RX+与RX-同时对GND短路 -->
+				</MappingTable>
+			</MappingTables>
+		</DeviceCommandRules>
+
 
 	</GlobalCommandRules>
 

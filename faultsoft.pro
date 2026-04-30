@@ -6,12 +6,12 @@ CONFIG += c++17
 
 DEFINES += QT_DISABLE_DEPRECATED_BEFORE=0x060000
 
+
 SOURCES += \
     comboboxdelegate.cpp \
     customtreeview.cpp \
     dialoginstruction.cpp \
     faulttreeloader.cpp \
-    ipconfig.cpp \
     login.cpp \
     main.cpp \
     mainwindow.cpp \
@@ -36,7 +36,6 @@ HEADERS += \
     elog_port.h \
     elog_utils.h \
     faulttreeloader.h \
-    ipconfig.h \
     login.h \
     mainwindow.h \
     qtlogger.h \
@@ -46,7 +45,6 @@ HEADERS += \
 
 FORMS += \
     dialoginstruction.ui \
-    ipconfig.ui \
     login.ui \
     mainwindow.ui \
     userconfig.ui
@@ -80,3 +78,7 @@ win32 {
 }
 
 RC_ICONS = app.ico  # 图标文件名exe
+
+CONFIG(release, debug|release): {
+    QMAKE_POST_LINK += ren $$OUT_PWD/FaultManager.exe "故障管理软件.exe" $$escape_expand(\n\t)
+}
